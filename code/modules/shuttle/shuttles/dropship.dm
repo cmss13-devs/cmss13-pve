@@ -470,8 +470,3 @@
 	name = "Tripoli"
 	shuttle_id = DROPSHIP_TRIPOLI
 	prefix = "modular_pve/maps/shuttles/"
-
-/datum/map_template/shuttle/resolute
-	name = "Resolute"
-	shuttle_id = DROPSHIP_RESOLUTE
-	prefix = "modular_pve/maps/shuttles/"
