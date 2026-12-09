@@ -6,6 +6,7 @@
 /datum/map_config
 	// Metadata
 	var/config_filename = "maps/LV624.json"
+	var/dirpath = "maps/map_files/" // PVE EDIT
 	var/defaulted = TRUE  // set to FALSE by LoadConfig() succeeding
 	// Config from maps.txt
 	var/config_max_users = 0
@@ -157,7 +158,14 @@
 
 	map_file = json["map_file"]
 
-	var/dirpath = "maps/"
+	// PVE EDIT START
+	dirpath = ""
+	var/list/split_filename = splittext(filename, "/")
+	for(var/part in split_filename)
+		dirpath += "[part]/"
+		if(part == "maps")
+			break
+	// PVE EDIT END
 	if(override_map)
 		dirpath = "data/"
 		map_path = "/"
@@ -389,9 +397,7 @@
 #undef CHECK_EXISTS
 
 /datum/map_config/proc/GetFullMapPaths()
-	var/dirpath = "maps/[map_path]"
-	if(override_map)
-		dirpath = "data/[map_path]"
+	// PVE EDIT
 	if (istext(map_file))
 		return list("[dirpath]/[map_file]")
 	. = list()
