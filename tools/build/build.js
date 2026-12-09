@@ -46,18 +46,19 @@ export const WarningParameter = new Juke.Parameter({
 });
 
 // PVE EDIT START
-function get_map_content(prefix) {
+function get_map_content(prefix="") {
+  const expected_count = 3 + prefix.split("/").length
   const folders = [...Juke.glob(prefix + "maps/**/*.dmm")];
   const content_base =
     folders
-      .filter((file) => file.split("/").length == 4 && file.includes("map_files"))
-      .map((file) => file.replace(prefix + "maps/", ""))
+      .filter((file) => file.split("/").length == expected_count && file.includes("map_files"))
+      .map((file) => !prefix ? file.replace(prefix + "maps/", "") : file.replace(/^/, "../"))
       .map((file) => `#include "${file}"`)
       .join("\n") + "\n";
   const content_extra =
     folders
-      .filter((file) => file.split("/").length != 4 || !file.includes("map_files"))
-      .map((file) => file.replace(prefix + "maps/", ""))
+      .filter((file) => file.split("/").length != expected_count || !file.includes("map_files"))
+      .map((file) => !prefix ? file.replace(prefix + "maps/", "") : file.replace(/^/, "../"))
       .map((file) => `#include "${file}"`)
       .join("\n") + "\n";
   return [content_base, content_extra]
