@@ -97,7 +97,11 @@
 
 		switch(command)
 			if("map")
-				currentmap = load_map_config("maps/[data].json")
+				// PVE EDIT START
+				currentmap = load_map_config("modular_pve/maps/[data].json", error_if_missing=FALSE)
+				if(currentmap.defaulted)
+					currentmap = load_map_config("maps/[data].json")
+				// PVE EDIT END
 				if(currentmap.defaulted)
 					log_config("Failed to load map config for [data]!")
 					currentmap = null

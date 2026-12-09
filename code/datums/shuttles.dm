@@ -107,6 +107,7 @@
 /datum/map_template/shuttle/trijent_elevator/ice_elevator
 	name = "Classic Ice Elevator"
 	shuttle_id = "ice_classic_shuttle"
+	prefix = "modular_pve/maps/shuttles/"
 
 /datum/map_template/shuttle/trijent_elevator/ice_elevator/lab
 	elevator_network = "lab"
@@ -124,6 +125,7 @@
 
 /datum/map_template/shuttle/trijent_elevator/golden_arrow
 	shuttle_id = "unused"
+	prefix = "modular_pve/maps/shuttles/"
 
 /datum/map_template/shuttle/trijent_elevator/golden_arrow/vehicleone
 	name = "Vehicle Elevator One"

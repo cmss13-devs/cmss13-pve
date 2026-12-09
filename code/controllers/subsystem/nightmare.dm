@@ -77,7 +77,7 @@ SUBSYSTEM_DEF(nightmare)
 	var/datum/map_config/MC = SSmapping.configs[map_type]
 	var/datum/nmcontext/CTX = new /datum/nmcontext/map
 	contexts[context_name] = CTX
-	CTX.config["prefix_map"] = "maps/[MC.map_path]"
+	CTX.config["prefix_map"] = MC.dirpath // PVE EDIT
 	CTX.config["prefix_nightmare"] = MC.nightmare_path
 	load_file("[MC.nightmare_path]/[NIGHTMARE_FILE_SCENARIO]", "[context_name]-[NIGHTMARE_ACT_SCENARIO]")
 	load_file("[MC.nightmare_path]/[NIGHTMARE_FILE_BASE]", "[context_name]-[NIGHTMARE_ACT_BASE]")

@@ -45,26 +45,34 @@ export const WarningParameter = new Juke.Parameter({
   alias: "W",
 });
 
+// PVE EDIT START
+function get_map_content(prefix="") {
+  const expected_count = 3 + prefix.split("/").length
+  const folders = [...Juke.glob(prefix + "maps/**/*.dmm")];
+  const content_base =
+    folders
+      .filter((file) => file.split("/").length == expected_count && file.includes("map_files"))
+      .map((file) => !prefix ? file.replace(prefix + "maps/", "") : file.replace(/^/, "../"))
+      .map((file) => `#include "${file}"`)
+      .join("\n") + "\n";
+  const content_extra =
+    folders
+      .filter((file) => file.split("/").length != expected_count || !file.includes("map_files"))
+      .map((file) => !prefix ? file.replace(prefix + "maps/", "") : file.replace(/^/, "../"))
+      .map((file) => `#include "${file}"`)
+      .join("\n") + "\n";
+  return [content_base, content_extra]
+}
+
 export const DmMapsIncludeTarget = new Juke.Target({
   executes: async () => {
-    const folders = [...Juke.glob("maps/**/*.dmm")];
-    const content_base =
-      folders
-        .filter((file) => file.split("/").length == 4 && file.includes("map_files"))
-        .map((file) => file.replace("maps/", ""))
-        .map((file) => `#include "${file}"`)
-        .join("\n") + "\n";
-    const content_extra =
-      folders
-        .filter((file) => file.split("/").length != 4 || !file.includes("map_files"))
-        .map((file) => file.replace("maps/", ""))
-        .map((file) => `#include "${file}"`)
-        .join("\n") + "\n";
-
-    fs.writeFileSync("maps/templates_base.dm", content_base);
-    fs.writeFileSync("maps/templates_extra.dm", content_extra);
+    const normal_data = get_map_content();
+    const modular_data = get_map_content("modular_pve/");
+    fs.writeFileSync("maps/templates_base.dm", normal_data[0] + "\n" + modular_data[0]);
+    fs.writeFileSync("maps/templates_extra.dm", normal_data[1] + "\n" + modular_data[1]);
   },
 });
+// PVE EDIT END
 
 export const DmTarget = new Juke.Target({
   parameters: [DefineParameter, DmVersionParameter, WarningParameter],
@@ -72,8 +80,8 @@ export const DmTarget = new Juke.Target({
     get(DefineParameter).includes("ALL_MAPS") && DmMapsIncludeTarget,
   ],
   inputs: [
-    "maps/map_files/generic/**",
-    "code/**",
+    "**/maps/**", // PVE EDIT
+    "**/code/**", // PVE EDIT
     "html/**",
     "icons/**",
     "interface/**",

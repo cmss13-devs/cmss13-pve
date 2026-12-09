@@ -28,17 +28,14 @@
 	GLOB.lazy_templates -= type
 	return ..()
 
-/**
- * Does the grunt work of loading the template.
- */
-/datum/lazy_template/proc/lazy_load()
-	RETURN_TYPE(/datum/turf_reservation)
+// PVE EDIT START
+/datum/lazy_template/proc/get_load_path(prefix)
 	// This is a static assosciative list that is used to ensure maps that have variations are correctly varied when spawned
 	// I want to make it to where you can make a range and it'll randomly pick'n'take from the available versions at random
 	// But that can be done later when I have the time
 	var/static/list/multiple_allocation_hash = list()
 
-	var/load_path = "[map_dir]/[map_name].dmm"
+	var/load_path = "[prefix][map_dir]/[map_name].dmm"
 	if(uses_multiple_allocations)
 		var/times = multiple_allocation_hash[type] || 0
 		times += 1
@@ -46,7 +43,21 @@
 		load_path = "[map_dir]/[map_name]_[times].dmm"
 
 	if(!load_path || !fexists(load_path))
+		return null
+	return load_path
+
+/**
+ * Does the grunt work of loading the template.
+ */
+/datum/lazy_template/proc/lazy_load()
+	RETURN_TYPE(/datum/turf_reservation)
+
+	var/load_path = get_load_path("modular_pve")
+	if(!load_path)
+		load_path = get_load_path()
+	if(!load_path)
 		CRASH("lazy template [type] has an invalid load_path: '[load_path]', check directory and map name!")
+// PVE EDIT END
 
 	var/datum/parsed_map/parsed_template = load_map(
 		file(load_path),
