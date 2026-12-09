@@ -124,7 +124,38 @@
 		configs[i] = config
 	return configs
 
+// PVE EDIT START
 #define CHECK_EXISTS(X) if(!istext(json[X])) { log_world("[##X] missing from json!"); return; }
+/datum/map_config/proc/set_and_test_paths(maptype, json, error_if_missing=TRUE)
+	if(override_map)
+		dirpath = "data/"
+		map_path = "/"
+		map_file = OVERRIDE_MAPS_TO_FILENAME[maptype]
+	else
+		CHECK_EXISTS("map_path")
+		map_path = json["map_path"]
+		dirpath = "[dirpath]/[map_path]"
+
+	// "map_file": "BoxStation.dmm"
+	if(istext(map_file))
+		if(!fexists("[dirpath]/[map_file]"))
+			if(error_if_missing)
+				log_world("Map file ([map_file]) does not exist!")
+			return FALSE
+	// "map_file": ["Lower.dmm", "Upper.dmm"]
+	else if(islist(map_file))
+		for(var/file in map_file)
+			if(!fexists("[dirpath]/[file]"))
+				if(error_if_missing)
+					log_world("Map file ([file]) does not exist!")
+				return FALSE
+	else
+		if(error_if_missing)
+			log_world("map_file missing from json!")
+		return FALSE
+	return TRUE
+
+// PVE EDIT END
 /datum/map_config/proc/LoadConfig(filename, error_if_missing, maptype)
 	if(!fexists(filename))
 		if(error_if_missing)
@@ -160,35 +191,22 @@
 
 	// PVE EDIT START
 	dirpath = ""
-	var/list/split_filename = splittext(filename, "/")
-	for(var/part in split_filename)
-		dirpath += "[part]/"
-		if(part == "maps")
-			break
-	// PVE EDIT END
-	if(override_map)
-		dirpath = "data/"
-		map_path = "/"
-		map_file = OVERRIDE_MAPS_TO_FILENAME[maptype]
-	else
-		CHECK_EXISTS("map_path")
-		map_path = json["map_path"]
-		dirpath = "[dirpath]/[map_path]"
-
-	// "map_file": "BoxStation.dmm"
-	if (istext(map_file))
-		if (!fexists("[dirpath]/[map_file]"))
-			log_world("Map file ([map_file]) does not exist!")
-			return
-	// "map_file": ["Lower.dmm", "Upper.dmm"]
-	else if (islist(map_file))
-		for (var/file in map_file)
-			if (!fexists("[dirpath]/[file]"))
-				log_world("Map file ([file]) does not exist!")
+	var/is_ephemeral = !findtext(filename, "maps")
+	if(is_ephemeral)
+		dirpath = "modular_pve/maps/"
+		if(!set_and_test_paths(maptype, json, FALSE))
+			dirpath = "maps/"
+			if(!set_and_test_paths(maptype, json, error_if_missing))
 				return
 	else
-		log_world("map_file missing from json!")
-		return
+		var/list/split_filename = splittext(filename, "/")
+		for(var/part in split_filename)
+			dirpath += "[part]/"
+			if(part == "maps")
+				break
+		if(!set_and_test_paths(maptype, json, error_if_missing))
+			return
+	// PVE EDIT END
 
 	if (islist(json["shuttles"]))
 		var/list/L = json["shuttles"]
