@@ -439,27 +439,39 @@
 /datum/map_template/shuttle/upp
 	name = "Akademia Nauk"
 	shuttle_id = DROPSHIP_UPP
+	prefix = "modular_pve/maps/shuttles/"
 
 /datum/map_template/shuttle/cyclone
 	name = "Cyclone"
 	shuttle_id = DROPSHIP_CYCLONE
+	prefix = "modular_pve/maps/shuttles/"
 
 /datum/map_template/shuttle/pmc
 	name = "Cash Flow"
 	shuttle_id = DROPSHIP_PMC
+	prefix = "modular_pve/maps/shuttles/"
 
 /datum/map_template/shuttle/gibraltar
 	name = "Gibraltar"
 	shuttle_id = DROPSHIP_GIBRALTAR
+	prefix = "modular_pve/maps/shuttles/"
 
 /datum/map_template/shuttle/typhoon
 	name = "CMD-Typhoon"
 	shuttle_id = DROPSHIP_TYPHOON
+	prefix = "modular_pve/maps/shuttles/"
 
 /datum/map_template/shuttle/tornado
 	name = "HLD-Tornado"
 	shuttle_id = DROPSHIP_TORNADO
+	prefix = "modular_pve/maps/shuttles/"
 
 /datum/map_template/shuttle/tripoli
 	name = "Tripoli"
 	shuttle_id = DROPSHIP_TRIPOLI
+	prefix = "modular_pve/maps/shuttles/"
+
+/datum/map_template/shuttle/resolute
+	name = "Resolute"
+	shuttle_id = DROPSHIP_RESOLUTE
+	prefix = "modular_pve/maps/shuttles/"
