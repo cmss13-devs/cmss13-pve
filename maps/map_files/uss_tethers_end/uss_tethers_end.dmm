@@ -154,17 +154,6 @@
 	},
 /turf/open/floor/almayer,
 /area/golden_arrow/motor_pool)
-"aaq" = (
-/obj/structure/surface/table/almayer,
-/obj/item/tool/kitchen/rollingpin{
-	pixel_y = 4;
-	pixel_x = -6
-	},
-/obj/item/tool/kitchen/knife{
-	pixel_x = 9
-	},
-/turf/open/floor/almayer/dark_sterile,
-/area/golden_arrow/cryo_cells)
 "aar" = (
 /obj/structure/closet/secure_closet/marine_personal/smartgunner{
 	pixel_x = 8
@@ -999,11 +988,16 @@
 /turf/open/floor/almayer/edge/smooth,
 /area/golden_arrow/platoonprep)
 "acv" = (
-/obj/effect/landmark/nightmare{
-	insert_tag = "dorms"
+/obj/structure/surface/table/almayer,
+/obj/item/tool/kitchen/rollingpin{
+	pixel_y = 4;
+	pixel_x = -6
 	},
-/turf/closed/wall/almayer,
-/area/golden_arrow/dorms)
+/obj/item/tool/kitchen/knife{
+	pixel_x = 9
+	},
+/turf/open/floor/almayer/plate,
+/area/golden_arrow/cryo_cells)
 "acw" = (
 /obj/structure/pipes/standard/simple/hidden/supply{
 	dir = 8
@@ -1396,6 +1390,10 @@
 /obj/structure/machinery/disposal,
 /obj/structure/disposalpipe/trunk{
 	dir = 8
+	},
+/obj/structure/machinery/light/double/blue/golden_arrow{
+	dir = 4;
+	light_power = 0.7
 	},
 /turf/open/floor/almayer/edge/southeast,
 /area/golden_arrow/cryo_cells)
@@ -2266,10 +2264,6 @@
 /turf/open/floor/almayer/edge/smooth/endcap_right/west,
 /area/golden_arrow/cryo_cells)
 "agH" = (
-/obj/structure/machinery/light/double/blue/golden_arrow{
-	dir = 4;
-	light_power = 0.7
-	},
 /turf/open/floor/almayer/edge/east,
 /area/golden_arrow/cryo_cells)
 "agI" = (
@@ -4831,6 +4825,11 @@
 /turf/open/floor/almayer,
 /area/golden_arrow/hangar)
 "apy" = (
+/obj/structure/surface/table/almayer,
+/obj/item/reagent_container/food/drinks/coffee/marine{
+	pixel_x = -10;
+	pixel_y = 16
+	},
 /obj/effect/decal/warning_stripes{
 	icon_state = "E";
 	pixel_x = 1
@@ -5169,30 +5168,6 @@
 	},
 /turf/open/floor/almayer/test_floor4,
 /area/golden_arrow/platoon_commander_rooms)
-"aqI" = (
-/obj/structure/surface/table/almayer,
-/obj/item/tool/kitchen/tray{
-	pixel_x = -3;
-	pixel_y = 3
-	},
-/obj/item/trash/plate{
-	pixel_x = -5;
-	pixel_y = 3
-	},
-/obj/item/trash/plate{
-	pixel_x = -3;
-	pixel_y = 5
-	},
-/obj/item/trash/plate{
-	pixel_x = -4;
-	pixel_y = 7
-	},
-/obj/item/reagent_container/food/drinks/coffee/marine{
-	pixel_x = -10;
-	pixel_y = 16
-	},
-/turf/open/floor/almayer/dark_sterile,
-/area/golden_arrow/cryo_cells)
 "aqL" = (
 /obj/effect/decal/cleanable/blood/oil,
 /obj/effect/decal/strata_decals/grime/grime3,
@@ -8404,6 +8379,23 @@
 /obj/structure/machinery/light/double/blue/golden_arrow,
 /obj/structure/disposalpipe/segment{
 	dir = 4
+	},
+/obj/item/trash/cigbutt,
+/obj/item/trash/cigbutt{
+	pixel_x = 7;
+	pixel_y = -1
+	},
+/obj/item/trash/cigbutt{
+	pixel_x = -10;
+	pixel_y = -1
+	},
+/obj/item/trash/cigbutt{
+	pixel_x = 2;
+	pixel_y = 8
+	},
+/obj/item/trash/cigbutt{
+	pixel_x = -12;
+	pixel_y = 10
 	},
 /turf/open/floor/almayer,
 /area/golden_arrow/cryo_cells)
@@ -14105,12 +14097,6 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/golden_arrow/hangar)
-"aVg" = (
-/obj/effect/landmark/nightmare{
-	insert_tag = "medbay"
-	},
-/turf/closed/wall/almayer/outer,
-/area/golden_arrow/medical)
 "aVi" = (
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
@@ -15865,11 +15851,9 @@
 /turf/open/floor/almayer,
 /area/golden_arrow/engineering)
 "caX" = (
-/obj/effect/landmark/nightmare{
-	insert_tag = "storage_northeast"
-	},
-/turf/closed/wall/almayer/outer,
-/area/golden_arrow/hangar)
+/obj/structure/surface/table/almayer,
+/turf/open/floor/almayer/plate,
+/area/golden_arrow/cryo_cells)
 "ccO" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "door_warning";
@@ -21029,12 +21013,6 @@
 	},
 /turf/open/floor/almayer,
 /area/golden_arrow/lower_cargo)
-"vbQ" = (
-/obj/effect/landmark/nightmare{
-	insert_tag = "briefing"
-	},
-/turf/open/space/basic,
-/area/space)
 "vfK" = (
 /obj/structure/surface/table/almayer,
 /obj/structure/machinery/reagentgrinder/industrial{
@@ -25595,7 +25573,7 @@ aVJ
 abx
 akK
 aJU
-acv
+abx
 avb
 aEG
 aEG
@@ -27723,7 +27701,7 @@ aCE
 aDO
 vtV
 aaI
-aVg
+aaI
 aEG
 aEG
 aEG
@@ -29299,8 +29277,8 @@ aWh
 azB
 aYn
 apy
-aog
-aog
+caX
+acv
 aog
 aog
 aPa
@@ -29476,8 +29454,8 @@ aeG
 aHF
 arQ
 aHF
-aqI
-ahm
+aHF
+aHF
 aog
 aCM
 azU
@@ -29831,7 +29809,7 @@ aaA
 acr
 anW
 aNz
-aaq
+ahm
 aog
 anp
 aiK
@@ -29849,7 +29827,7 @@ aXH
 abz
 ayo
 awL
-vbQ
+aEG
 aEG
 aEG
 aEG
@@ -36536,7 +36514,7 @@ adz
 adz
 adz
 adz
-caX
+adz
 adz
 afQ
 aHu
