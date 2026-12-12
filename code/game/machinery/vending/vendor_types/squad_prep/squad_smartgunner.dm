@@ -72,6 +72,12 @@ GLOBAL_LIST_INIT(cm_vending_gear_smartgun, list(
 	return GLOB.cm_vending_gear_smartgun
 
 GLOBAL_LIST_INIT(cm_vending_gear_marsoc_smartgun, list(
+
+	list("HEAVY WEAPON OPERATOR ARMOR KIT (CHOOSE 1)", 0, null, null, null),
+	list("B18 Experimental Armor Suite", 0, /obj/item/storage/box/spec/B18/no_gun, MARINE_CAN_BUY_COMBAT_ARMOR, VENDOR_ITEM_MANDATORY),
+	list("M35 Pyrotechnician Armor Suite", 0, /obj/item/storage/box/spec/heavy_grenadier/no_gun, MARINE_CAN_BUY_COMBAT_ARMOR, VENDOR_ITEM_MANDATORY),
+	list("M3-4G Grenadier Armor Suite", 0, /obj/item/storage/box/spec/pyro/no_gun, MARINE_CAN_BUY_COMBAT_ARMOR, VENDOR_ITEM_MANDATORY),
+
 	list("EQUIPMENT BOX (CHOOSE 1)", 0, null, null, null),
 	list("Smartgunner Equipment Box", 0, /obj/item/storage/box/m56_system/marsoc, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_MANDATORY),
 	list("Smartgunner Equipment Box (Suppressed)", 0, /obj/item/storage/box/m56_system_suppressed, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_MANDATORY),

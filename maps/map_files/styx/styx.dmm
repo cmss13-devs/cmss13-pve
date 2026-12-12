@@ -2040,11 +2040,11 @@
 /obj/structure/surface/table/reinforced/almayer_B,
 /obj/item/ammo_box/magazine/shotgun/special_buck{
 	pixel_x = 0;
-	pixel_y = 13
+	pixel_y = 16
 	},
-/obj/item/ammo_box/magazine/shotgun/special_buck{
+/obj/item/ammo_box/magazine/shotgun/special_dart{
 	pixel_x = 0;
-	pixel_y = 7
+	pixel_y = 8
 	},
 /obj/structure/machinery/light/double/blue{
 	dir = 4;
@@ -2054,10 +2054,7 @@
 	light_color = "#8B0000";
 	name = "red"
 	},
-/obj/item/ammo_box/magazine/shotgun/special_buck{
-	pixel_x = 0;
-	pixel_y = 0
-	},
+/obj/item/ammo_box/magazine/shotgun/special_slug,
 /turf/open/floor/almayer_hull/blackfull,
 /area/styx/platoonarmory)
 "rj" = (

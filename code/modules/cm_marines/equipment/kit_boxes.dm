@@ -133,6 +133,13 @@
 	new /obj/item/ammo_magazine/flamer_tank/large/B(src)
 	new /obj/item/storage/pouch/flamertank(src)
 
+/obj/item/storage/box/spec/pyro/no_gun
+	name = "\improper M35 Pyrotechnician armor case"
+	desc = "A large case containing a set of M35 pyrotechnician armor.\nDrag this sprite onto yourself to open it up! NOTE: You cannot put items back inside this case."
+
+/obj/item/storage/box/spec/pyro/no_gun/fill_preset_inventory()
+	new /obj/item/clothing/suit/marine/M35(src)
+	new /obj/item/clothing/head/helmet/marine/pyro(src)
 
 /obj/item/storage/box/spec/heavy_grenadier
 	name = "\improper Heavy Grenadier equipment case"
@@ -150,6 +157,15 @@
 	new /obj/item/storage/box/packet/heap(src)
 	new /obj/item/storage/box/packet/canister(src)
 	new /obj/item/storage/box/packet/flare(src)
+	new /obj/item/clothing/gloves/marine/M3G(src)
+	new /obj/item/clothing/suit/marine/M3G(src)
+	new /obj/item/clothing/head/helmet/marine/grenadier(src)
+
+/obj/item/storage/box/spec/heavy_grenadier/no_gun
+	name = "\improper M3-G4 Grenadier armor case"
+	desc = "A large case containing a set of M3-G4 grenadier armor.\nDrag this sprite onto yourself to open it up! NOTE: You cannot put items back inside this case."
+
+/obj/item/storage/box/spec/heavy_grenadier/no_gun/fill_preset_inventory()
 	new /obj/item/clothing/gloves/marine/M3G(src)
 	new /obj/item/clothing/suit/marine/M3G(src)
 	new /obj/item/clothing/head/helmet/marine/grenadier(src)
@@ -188,6 +204,15 @@
 	new /obj/item/clothing/head/helmet/marine/specialist(src)
 	new /obj/item/clothing/suit/marine/specialist(src)
 	new /obj/item/weapon/gun/rifle/m46c(src)
+
+/obj/item/storage/box/spec/B18/no_gun
+	name = "B18 Experimental armor case"
+	desc = "A large case containing the flagship component of the 'Future Warrior' program; a set of superheavy power-assisted armor. \nDrag this sprite onto yourself to open it up! NOTE: You cannot put items back inside this case."
+
+/obj/item/storage/box/spec/B18/no_gun/fill_preset_inventory()
+	new /obj/item/clothing/gloves/marine/specialist(src)
+	new /obj/item/clothing/head/helmet/marine/specialist(src)
+	new /obj/item/clothing/suit/marine/specialist(src)
 
 //-----------------SPEC KIT BOX------------------
 //For events/WO, allows the user to choose a specalist kit out of available ones in spec_kit_boxes_left list in gloabl_lists.dm

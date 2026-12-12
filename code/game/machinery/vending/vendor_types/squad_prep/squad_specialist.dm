@@ -57,9 +57,11 @@ GLOBAL_LIST_INIT(cm_vending_gear_spec, list(
 
 GLOBAL_LIST_INIT(cm_vending_gear_marsoc_spec, list(
 		list("SPECIAL WEAPON OPERATOR EQUIPMENT SETS (CHOOSE 1)", 0, null, null, null),
-		list("Rocketeer Set", 0, /obj/item/storage/box/spec/rocketeer, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_REGULAR),
-		list("Heavy Grenadier Set", 0, /obj/item/storage/box/spec/heavy_grenadier, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_REGULAR),
-		list("Pyrotechnican Set", 0, /obj/item/storage/box/spec/pyro, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_REGULAR),
+		list("Rocketeer Equipment Case", 0, /obj/item/storage/box/spec/rocketeer, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_REGULAR),
+		list("Heavy Grenadier Equipment Case", 0, /obj/item/storage/box/spec/heavy_grenadier, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_REGULAR),
+		list("Pyrotechnican Equipment Case", 0, /obj/item/storage/box/spec/pyro, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_REGULAR),
+		list("Scout-Sniper Equipment Case", 0, /obj/item/storage/box/spec/sniper, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_REGULAR),
+		list("SHARP Operator Equipment Case", 0, /obj/item/storage/box/spec/sharp_operator, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_REGULAR),
 
 		list("EXTRA ROCKETEER AMMUNITION", 0, null, null, null),
 		list("84mm Anti-Armor Rocket", 30, /obj/item/ammo_magazine/rocket/ap, null, VENDOR_ITEM_REGULAR),
