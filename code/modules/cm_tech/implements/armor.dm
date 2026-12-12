@@ -191,6 +191,61 @@
 	armor_health = 300
 	armor_maxhealth = 300
 
+	var/mob/living/carbon/human/wearer
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/on_attached(obj/item/clothing/S, mob/living/carbon/human/user)
+	for(var/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/plate in S.accessories)
+		if(plate != src)
+			to_chat(user, SPAN_WARNING("[S] already has an ASAPP/2 armor plate attached."))
+			S.accessories -= src
+			has_suit = null
+			if(istype(user))
+				user.put_in_active_hand(src)
+			return FALSE
+
+	. = ..()
+	if(!.)
+		return
+
+	wearer = user
+	RegisterSignal(user, COMSIG_ITEM_EQUIPPED, PROC_REF(check_equipped_armor))
+	enforce_armor_restriction()
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/on_removed(mob/living/user, obj/item/clothing/C)
+	. = ..()
+	if(wearer)
+		UnregisterSignal(wearer, COMSIG_ITEM_EQUIPPED)
+	wearer = null
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/proc/check_equipped_armor(mob/living/carbon/human/user, obj/item/clothing/I, slot)
+	SIGNAL_HANDLER
+
+	if(slot == WEAR_JACKET || slot == WEAR_HEAD)
+		if(item_has_armor(I))
+			to_chat(user, SPAN_WARNING("The ASAPP/2 armor plate prevents you from wearing [I]."))
+			user.drop_inv_item_on_ground(I)
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/proc/item_has_armor(obj/item/I)
+	if(istype(I, /obj/item/clothing/suit/storage/marine))
+		return TRUE
+
+	if(istype(I, /obj/item/clothing/head/helmet/marine))
+		return TRUE
+
+	return FALSE
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/proc/enforce_armor_restriction()
+	if(!wearer)
+		return
+
+	if(wearer.wear_suit && item_has_armor(wearer.wear_suit))
+		to_chat(wearer, SPAN_WARNING("The ASAPP/2 armor plate forces you to remove [wearer.wear_suit]."))
+		wearer.drop_inv_item_on_ground(wearer.wear_suit)
+
+	if(wearer.head && item_has_armor(wearer.head))
+		to_chat(wearer, SPAN_WARNING("The ASAPP/2 armor plate forces you to remove [wearer.head]."))
+		wearer.drop_inv_item_on_ground(wearer.head)
+
 /obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/Initialize(mapload)
 	. = ..()
 	addtimer(CALLBACK(src, PROC_REF(regenerate_armor)), 1 SECONDS, TIMER_LOOP)
@@ -199,6 +254,7 @@
 	if(armor_health < armor_maxhealth)
 		armor_health = min(armor_health + 15, armor_maxhealth)
 		update_icon()
+	enforce_armor_restriction()
 
 /obj/item/clothing/accessory/health/scrap
 	name = "scrap metal"
