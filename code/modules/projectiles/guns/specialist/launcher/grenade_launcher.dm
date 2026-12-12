@@ -436,7 +436,14 @@
 	preload = null
 	is_lobbing = TRUE
 	actions_types = list(/datum/action/item_action/toggle_firing_level)
-	valid_munitions = list(/obj/item/explosive/grenade/slug/baton/m79, /obj/item/explosive/grenade/smokebomb/airburst, /obj/item/explosive/grenade/high_explosive/airburst/starshell, /obj/item/explosive/grenade/incendiary/impact, /obj/item/explosive/grenade/high_explosive/impact, /obj/item/explosive/grenade/high_explosive/impact/frag, /obj/item/explosive/grenade/high_explosive/airburst/buckshot)
+	valid_munitions = list(/obj/item/explosive/grenade/slug/baton/m79,
+	/obj/item/explosive/grenade/smokebomb/airburst,
+	/obj/item/explosive/grenade/high_explosive/airburst/starshell,
+	/obj/item/explosive/grenade/incendiary/impact,
+	/obj/item/explosive/grenade/high_explosive/impact,
+	/obj/item/explosive/grenade/high_explosive/impact/frag,
+	/obj/item/explosive/grenade/high_explosive/airburst/buckshot,
+	)
 
 	fire_sound = 'sound/weapons/handling/m79_shoot.ogg'
 	cocked_sound = 'sound/weapons/handling/m79_break_open.ogg'
@@ -469,8 +476,31 @@
 /obj/item/weapon/gun/launcher/grenade/m81/m79/modified
 	name = "\improper modified M79 grenade launcher"
 	desc = "A heavy, low-angle grenade launcher. It's been in use since the Vietnam War, though this version has been modified to fire standard USCM 30mm grenades. The wooden furniture is, in fact, an attempt at modernization and is made of painted hardened polykevlon."
-	valid_munitions = list(/obj/item/explosive/grenade/high_explosive, /obj/item/explosive/grenade/high_explosive/impact/tmfrag, /obj/item/explosive/grenade/high_explosive/impact/heap, /obj/item/explosive/grenade/high_explosive/impact/flare, /obj/item/explosive/grenade/incendiary, /obj/item/explosive/grenade/smokebomb, /obj/item/explosive/grenade/high_explosive/airburst/buckshot)
 	flags_item = TWOHANDED|SMARTGUNNER_BACKPACK_OVERRIDE
+	valid_munitions = list(/obj/item/explosive/grenade/high_explosive,
+	/obj/item/explosive/grenade/high_explosive/frag,
+	/obj/item/explosive/grenade/high_explosive/impact/tmfrag,
+	/obj/item/explosive/grenade/high_explosive/impact/heap,
+	/obj/item/explosive/grenade/high_explosive/impact/flare,
+	/obj/item/explosive/grenade/incendiary,
+	/obj/item/explosive/grenade/smokebomb,
+	/obj/item/explosive/grenade/high_explosive/airburst/buckshot,
+	/obj/item/explosive/grenade/metal_foam,
+	/obj/item/explosive/grenade/tear/marine,
+	/obj/item/explosive/grenade/phosphorus,
+	)
+	disallowed_grenade_types = list(/obj/item/explosive/grenade/spawnergrenade,
+										/obj/item/explosive/grenade/alien,
+										/obj/item/explosive/grenade/nerve_gas,
+										/obj/item/explosive/grenade/incendiary/bursting_pipe,
+										/obj/item/explosive/grenade/xeno_acid_grenade,
+										/obj/item/explosive/grenade/incendiary/molotov,
+										/obj/item/explosive/grenade/flashbang,
+										/obj/item/explosive/grenade/high_explosive/pmc,
+										/obj/item/explosive/grenade/high_explosive/stick,
+										/obj/item/explosive/grenade/high_explosive/upp,
+										/obj/item/explosive/grenade/high_explosive/m15,
+										)
 
 /obj/item/weapon/gun/launcher/grenade/m81/m79/modified/handle_starting_attachment()
 	..()
