@@ -373,7 +373,6 @@
 /datum/ammo/bullet/shotgun/slug/special/incendiary
 	name = "shotgun slug, USCM incendiary-magnum load"
 	handful_state = "inc_special_slug"
-	damage_type = BURN
 
 /datum/ammo/bullet/shotgun/slug/special/incendiary/set_bullet_traits()
 	. = ..()
@@ -395,7 +394,6 @@
 /datum/ammo/bullet/shotgun/flechette/special/incendiary
 	name = "flechette shell, USCM I-DU type"
 	handful_state = "inc_special_dart"
-	damage_type = BURN
 	bonus_projectiles_type = /datum/ammo/bullet/shotgun/flechette_spread/spcincendiary
 
 /datum/ammo/bullet/shotgun/flechette/special/incendiary/set_bullet_traits()
@@ -414,7 +412,6 @@
 /datum/ammo/bullet/shotgun/flechette_spread/spcincendiary
 	name = "additional I-DU flechette"
 	icon_state = "flechette"
-	damage_type = BURN
 	accuracy_var_low = PROJECTILE_VARIANCE_TIER_5
 	accuracy_var_high = PROJECTILE_VARIANCE_TIER_6
 	max_range = 14
@@ -440,7 +437,6 @@
 /datum/ammo/bullet/shotgun/buckshot/special/incendiary
 	name = "buckshot shell, USCM special-hot type"
 	handful_state = "inc_special_buck"
-	damage_type = BURN
 	bonus_projectiles_type = /datum/ammo/bullet/shotgun/spread/spcincendiary
 
 /datum/ammo/bullet/shotgun/buckshot/special/incendiary/set_bullet_traits()
@@ -456,7 +452,6 @@
 	max_range = 8
 	damage = 90
 	firing_freq_offset = SOUND_FREQ_LOW
-	damage_type = BURN
 
 /datum/ammo/bullet/shotgun/spread/spcincendiary/set_bullet_traits()
 	. = ..()
