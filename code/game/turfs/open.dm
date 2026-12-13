@@ -173,6 +173,82 @@
 	can_bloody = FALSE
 	supports_surgery = FALSE
 
+//Slipery slope
+/turf/open/slippery
+	name = "sloped roof"
+	icon = 'icons/turf/floors/floors.dmi'
+	icon_state = "grass1"
+
+
+/turf/open/slippery/Entered(atom/movable/crosser)
+	. = ..()
+	if(isobserver(crosser) || crosser.anchored)
+		return
+
+	if(!(isitem(crosser) || isliving(crosser)))
+		return
+
+	INVOKE_ASYNC(crosser, TYPE_PROC_REF(/atom/movable, throw_atom), (get_step(src, dir)), 50, SPEED_FAST, null, TRUE)
+
+/turf/open/slippery/hull
+	name = "sloped roof"
+	icon = 'icons/turf/almayer.dmi'
+	icon_state = "outerhull"
+
+/turf/open/slippery/hull/dir
+	icon_state = "outerhull_dir"
+
+/turf/open/slippery/hull/dir/southwest
+	dir = SOUTHWEST
+
+/turf/open/slippery/hull/dir/north
+	dir = NORTH
+
+/turf/open/slippery/hull/dir/east
+	dir = EAST
+
+/turf/open/slippery/hull/dir/northeast
+	dir = NORTHEAST
+
+/turf/open/slippery/hull/dir/southeast
+	dir = SOUTHEAST
+
+/turf/open/slippery/hull/dir/west
+	dir = WEST
+
+/turf/open/slippery/hull/dir/northwest
+	dir = NORTHWEST
+
+/turf/open/slippery/roof
+	icon = 'icons/turf/almayer.dmi'
+	icon_state = "outerhull"
+	name = "roof"
+	allow_construction = FALSE
+
+/turf/open/slippery/roof/dir
+	icon_state = "outerhull_dir"
+
+/turf/open/slippery/roof/dir/southwest
+	dir = SOUTHWEST
+
+/turf/open/slippery/roof/dir/north
+	dir = NORTH
+
+/turf/open/slippery/roof/dir/east
+	dir = EAST
+
+/turf/open/slippery/roof/dir/northeast
+	dir = NORTHEAST
+
+/turf/open/slippery/roof/dir/southeast
+	dir = SOUTHEAST
+
+/turf/open/slippery/roof/dir/west
+	dir = WEST
+
+/turf/open/slippery/roof/dir/northwest
+	dir = NORTHWEST
+
 // Prison grass
 /turf/open/organic/grass
 	name = "grass"
@@ -533,6 +609,13 @@
 	baseturfs = /turf/open/gm/dirt2
 	minimap_color = MINIMAP_DIRT
 
+/turf/open/gm/dirt3
+	name = "dirt"
+	icon_state = "dirt"
+	baseturfs = /turf/open/gm/dirt2
+	minimap_color = MINIMAP_DIRT
+	color = "#818181"
+
 /turf/open/gm/dirtgrassborder
 	name = "grass"
 	icon_state = "grassdirt_edge"
@@ -645,6 +728,9 @@
 	supports_surgery = FALSE
 	minimap_color = MINIMAP_WATER
 
+/turf/open/gm/river/check_ai_special_blockers()
+	return TRUE
+
 /turf/open/gm/river/pool
 	fishing_allowed = 0
 
@@ -750,6 +836,11 @@
 /turf/open/gm/river/poison/Entered(mob/living/M)
 	..()
 	if(istype(M)) M.apply_damage(55,TOX)
+
+/turf/open/gm/river/deep
+	name = "deeper river"
+	base_river_slowdown = 3 //More wading, more slowdown.
+	color = "#e4f0ef"
 
 /turf/open/gm/river/darkred_pool
 	color = "#990000"
@@ -1049,11 +1140,13 @@
 
 // Jungle turfs (Whiksey Outpost)
 
+#define JUNGLE_SPAWN_BUSHES (1<<0)
+#define JUNGLE_SPAWN_PLANTS (1<<1)
+#define JUNGLE_SPAWN_VINES (1<<2)
+#define JUNGLE_SPAWN_BLOCKER (1<<3)
 
 /turf/open/jungle
 	allow_construction = FALSE
-	var/bushes_spawn = 1
-	var/plants_spawn = 1
 	is_groundmap_turf = TRUE
 	name = "wet grass"
 	desc = "Thick, long, wet grass."
@@ -1061,53 +1154,58 @@
 	icon_state = "grass1"
 	var/icon_spawn_state = "grass1"
 	baseturfs = /turf/open/jungle
+	var/flags_jungle_vegetation = JUNGLE_SPAWN_BUSHES|JUNGLE_SPAWN_PLANTS
 
 /turf/open/jungle/Initialize(mapload, ...)
 	. = ..()
 
 	icon_state = icon_spawn_state
 
-	if(plants_spawn && prob(40))
-		if(prob(90))
-			var/image/I
-			if(prob(35))
-				I = image('icons/obj/structures/props/jungleplants.dmi',"plant[rand(1,7)]")
-			else
-				if(prob(30))
-					I = image('icons/obj/structures/props/ausflora.dmi',"reedbush_[rand(1,4)]")
-				else if(prob(33))
-					I = image('icons/obj/structures/props/ausflora.dmi',"leafybush_[rand(1,3)]")
-				else if(prob(50))
-					I = image('icons/obj/structures/props/ausflora.dmi',"fernybush_[rand(1,3)]")
+	if(flags_jungle_vegetation & JUNGLE_SPAWN_BLOCKER)
+		var/obj/structure/flora/jungle/thickbush/blocker_brush = new(src)
+		blocker_brush.indestructable = TRUE
+		blocker_brush.unacidable = TRUE
+
+	else
+		if((flags_jungle_vegetation & JUNGLE_SPAWN_BUSHES) && prob(90))
+			new /obj/structure/flora/jungle/thickbush(src)
+		//We do not want to spawn a bush and plants on the same tile. Looks weird.
+			if((flags_jungle_vegetation & JUNGLE_SPAWN_PLANTS) && prob(40))
+				if(prob(90))
+					var/obj/structure/flora/new_flora
+					if(prob(35))
+						new_flora = new /obj/structure/flora/bush/jungle(src)
+					else
+						switch(pick(50; 1, 70; 2, 150; 3, 30; 4))
+							if(1)
+								new_flora = new /obj/structure/flora/bush/ausbushes/reedbush(src)
+							if(2)
+								new_flora = new /obj/structure/flora/bush/ausbushes/var3/leafybush(src)
+							if(3)
+								new_flora = new /obj/structure/flora/bush/ausbushes/var3/fernybush(src)
+							else
+								new_flora = new /obj/structure/flora/bush/ausbushes/var3/stalkybush(src)
+
+					new_flora.pixel_x = rand(-6,6)
+					new_flora.pixel_y = rand(-6,6)
+
+				else if(!(flags_jungle_vegetation & JUNGLE_SPAWN_VINES)) //Don't want to spawn these along with vines.
+					var/obj/structure/flora/jungle/thickbush/jungle_plant/new_jungle_plant = new(src)
+					new_jungle_plant.pixel_x = rand(-6,6)
+					new_jungle_plant.pixel_y = rand(-6,6)
+
+		if(flags_jungle_vegetation & JUNGLE_SPAWN_VINES)
+			if(prob(65))
+				if(prob(55))
+					switch(pick(1,3))
+						if(1)
+							new /obj/structure/flora/jungle/vines/light_1(src)
+						if(2)
+							new /obj/structure/flora/jungle/vines/light_2(src)
+						if(3)
+							new /obj/structure/flora/jungle/vines/light_3(src)
 				else
-					I = image('icons/obj/structures/props/ausflora.dmi',"stalkybush_[rand(1,3)]")
-			I.pixel_x = rand(-6,6)
-			I.pixel_y = rand(-6,6)
-			overlays += I
-		else
-			var/obj/structure/flora/jungle/thickbush/jungle_plant/J = new(src)
-			J.pixel_x = rand(-6,6)
-			J.pixel_y = rand(-6,6)
-	if(bushes_spawn && prob(90))
-		new /obj/structure/flora/jungle/thickbush(src)
-
-
-
-/turf/open/jungle/proc/Spread(probability, prob_loss = 50)
-	if(probability <= 0)
-		return
-	for(var/turf/open/jungle/J in orange(1, src))
-		if(!J.bushes_spawn)
-			continue
-
-		var/turf/open/jungle/P = null
-		if(J.type == src.type)
-			P = J
-		else
-			P = new src.type(J)
-
-		if(P && prob(probability))
-			P.Spread(probability - prob_loss)
+					new /obj/structure/flora/jungle/vines/heavy(src)
 
 /turf/open/jungle/attackby(obj/item/I, mob/user)
 	//Light Stick
@@ -1133,13 +1231,25 @@
 	return
 
 /turf/open/jungle/clear
-	bushes_spawn = 0
-	plants_spawn = 0
 	icon_state = "grass_clear"
+	flags_jungle_vegetation = NONE
+
+/turf/open/jungle/shrubs
+	icon_state = "grass_shrubs"
+	flags_jungle_vegetation = JUNGLE_SPAWN_PLANTS
+
+/turf/open/jungle/vines
+	icon_state = "grass_vines"
+	icon_spawn_state = "grass2"
+	flags_jungle_vegetation = JUNGLE_SPAWN_VINES|JUNGLE_SPAWN_PLANTS
+
+/turf/open/jungle/impenetrable
+	icon_state = "grass_impenetrable"
 	icon_spawn_state = "grass1"
+	flags_jungle_vegetation = JUNGLE_SPAWN_BLOCKER
 
 /turf/open/jungle/path
-	bushes_spawn = 0
+	flags_jungle_vegetation = NONE
 	name = "dirt"
 	desc = "it is very dirty."
 	icon = 'icons/turf/floors/jungle.dmi'
@@ -1147,13 +1257,8 @@
 	icon_spawn_state = "dirt"
 	minimap_color = MINIMAP_DIRT
 
-/turf/open/jungle/path/Initialize(mapload, ...)
-	. = ..()
-	for(var/obj/structure/flora/jungle/thickbush/B in src)
-		qdel(B)
-
 /turf/open/jungle/impenetrable
-	bushes_spawn = FALSE
+	flags_jungle_vegetation = NONE
 	icon_state = "grass_impenetrable"
 	icon_spawn_state = "grass1"
 
@@ -1166,7 +1271,7 @@
 	icon_state = "grass_clear"
 
 /turf/open/jungle/water
-	bushes_spawn = 0
+	flags_jungle_vegetation = NONE
 	name = "murky water"
 	desc = "thick, murky water"
 	icon = 'icons/turf/floors//beach.dmi'
@@ -1220,7 +1325,7 @@
 						M.apply_damage(rand(0,1), BRUTE, sharp=1)
 
 /turf/open/jungle/water/deep
-	plants_spawn = 0
+	flags_jungle_vegetation = NONE
 	density = TRUE
 	icon_state = "water2"
 	icon_spawn_state = "water2"
@@ -1295,6 +1400,9 @@
 
 /turf/open/shuttle/dropship/light_grey_middle
 	icon_state = "rasputin13"
+
+/turf/open/shuttle/dropship/medium_grey_single_wide_left_to_right
+	icon_state = "rasputin14"
 
 /turf/open/shuttle/dropship/can_surgery
 	icon_state = "rasputin1"
@@ -1387,6 +1495,9 @@
 /turf/open/shuttle/escapepod/floor1/east
 	dir = EAST
 
+/turf/open/shuttle/escapepod/floor1/west
+	dir = WEST
+
 /turf/open/shuttle/escapepod/floor11
 	icon_state = "floor11"
 
@@ -1395,6 +1506,27 @@
 
 /turf/open/shuttle/escapepod/floor2
 	icon_state = "floor2"
+
+/turf/open/shuttle/escapepod/floor2/north
+	dir = NORTH
+
+/turf/open/shuttle/escapepod/floor2/east
+	dir = EAST
+
+/turf/open/shuttle/escapepod/floor2/west
+	dir = WEST
+
+/turf/open/shuttle/escapepod/floor3
+	icon_state = "floor3"
+
+/turf/open/shuttle/escapepod/floor3/north
+	dir = NORTH
+
+/turf/open/shuttle/escapepod/floor3/east
+	dir = EAST
+
+/turf/open/shuttle/escapepod/floor3/west
+	dir = WEST
 
 /turf/open/shuttle/escapepod/floor4
 	icon_state = "floor4"
@@ -1584,3 +1716,32 @@
 
 /turf/open/shuttle/vehicle/floor_3_9_1
 	icon_state = "floor_3_9_1"
+
+/turf/open/gm/river/no_overlay/ocean
+	name = "ocean"
+	icon = 'icons/turf/floors/desert_water.dmi'
+	icon_state = "deep"
+
+/turf/open/gm/river/no_overlay/ocean/Entered(atom/movable/AM)
+	..()
+	if(!isobserver(AM) && !isliving(AM) && istype(AM, /obj/item) && !istype(AM, /obj/item/lightstick))
+//	if(!isobserver(AM) && !istype(AM, /obj/effect/elevator) && !istype(AM, /obj/docking_port))
+		addtimer(CALLBACK(src, PROC_REF(enter_depths), AM), 0.2 SECONDS)
+
+/turf/open/gm/river/no_overlay/ocean/proc/enter_depths(atom/movable/AM)
+	if(AM.throwing == 0 && istype(get_turf(AM), /turf/open/gm/river/no_overlay/ocean))
+		AM.visible_message(SPAN_WARNING("[AM] falls into the depths!"), SPAN_WARNING("You fall into the depths!"))
+//		if(!ishuman(AM))
+		qdel(AM)
+
+/turf/open/gm/river/no_overlay/ocean_no_slowdown
+	name = "ocean"
+	icon = 'icons/turf/floors/desert_water.dmi'
+	icon_state = "deep"
+	base_river_slowdown = 0
+
+/turf/open/gm/empty/navalis
+	desc = "The Xenomorphs appear to have emerged from this gaping maw. However, it appears they not only have refused to retreat back in here, they have barricaded it……"
+
+/turf/open/gm/empty/navalis/dig
+	desc = "Worse than Xenomorphs lurk the deepest, darkest, pits of this world. These nameless things await in the dark. Pray they don't find this escape."
