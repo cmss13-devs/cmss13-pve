@@ -103,7 +103,7 @@ def main(args):
             traceback.print_exc()
             any_failed = True
 
-    for map_filename in (args.maps or glob.glob("maps/**/*.dmm", recursive = True)):
+    for map_filename in (args.maps or (glob.glob("maps/**/*.dmm", recursive = True) + glob.glob("modular_pve/maps/**/*.dm", recursive=True))): # PVE EDIT
         print(map_filename, end = " ")
 
         success = True

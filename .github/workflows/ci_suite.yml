@@ -126,8 +126,8 @@ jobs:
         id: map_finder
         run: |
           shopt -s extglob
-          echo "$(ls -mw0 maps/!(*override*).json)" > maps_output.txt
-          sed -i -e s+maps/+\"+g -e s+.json+\"+g maps_output.txt
+          echo "$(ls -mw0 {modular_pve/,}maps/!(*override*).json)" > maps_output.txt
+          sed -i -E -e s+(modular_pve/)?maps/+\"+g -e s+.json+\"+g maps_output.txt
           echo "Ignored Maps: $(cat .github/maps_to_ignore.txt)"
           cat .github/maps_to_ignore.txt | sed -r 's/\s*//g' | xargs -i sed -ri 's/(, "{}")|("{}", )//g' maps_output.txt
           echo "Maps: $(cat maps_output.txt)"

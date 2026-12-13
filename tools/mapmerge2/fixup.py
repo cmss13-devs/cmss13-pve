@@ -2,7 +2,7 @@
 import os
 import pygit2
 from . import dmm
-from .mapmerge import merge_map
+from .mapmerge import merge_map, frontend # PVE EDIT
 
 
 STATUS_INDEX = (pygit2.GIT_STATUS_INDEX_NEW
@@ -60,7 +60,7 @@ def main(repo : pygit2.Repository):
 
     # Set up upstream remote if needed
     try:
-        repo.remotes.create("upstream", "https://github.com/cmss13-devs/cmss13-pve.git")
+        repo.remotes.create("upstream", "https://github.com/cmss13-devs/cmss13-pve.git") # PVE EDIT
     except ValueError:
         pass
     else:
@@ -79,8 +79,12 @@ def main(repo : pygit2.Repository):
     # Walk the head commit tree and convert as needed
     converted = {}
     commit_message_lines = []
+    # PVE EDIT START
+    map_folder_to_check = os.path.join(frontend.read_settings().map_folder).replace("\\", "/").replace("../", "")
     for path, blob in walk_tree(head_commit.tree):
-        if path.endswith(".dmm"):
+        if path.endswith(".dmm") and path.startswith(map_folder_to_check):
+            print(f"Checking: {path}...")
+            # PVE EDIT END
             head_data = blob.read_raw()
             head_map = dmm.DMM.from_bytes(head_data)
 

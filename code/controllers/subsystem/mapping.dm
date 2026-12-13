@@ -63,6 +63,7 @@ SUBSYSTEM_DEF(mapping)
 	loadWorld()
 	repopulate_sorted_areas()
 	preloadTemplates()
+	preloadTemplates("modular_pve/maps/templates/") // PVE EDIT
 	// Add the first transit level
 	var/datum/space_level/base_transit = add_reservation_zlevel()
 	initialize_reserved_level(base_transit.z_value)
@@ -138,7 +139,7 @@ SUBSYSTEM_DEF(mapping)
 	z_list = SSmapping.z_list
 
 #define INIT_ANNOUNCE(X) to_chat(world, "<span class='notice'>[X]</span>"); log_world(X)
-/datum/controller/subsystem/mapping/proc/LoadGroup(list/errorList, name, path, files, list/traits, list/default_traits, silent = FALSE, override_map_path = "maps/")
+/datum/controller/subsystem/mapping/proc/LoadGroup(list/errorList, name, path, files, list/traits, list/default_traits, silent = FALSE) // PVE EDIT
 	. = list()
 	var/start_time = REALTIMEOFDAY
 
@@ -149,7 +150,7 @@ SUBSYSTEM_DEF(mapping)
 	var/total_z = 0
 	var/list/parsed_maps = list()
 	for (var/file in files)
-		var/full_path = "[override_map_path]/[path]/[file]"
+		var/full_path = "[path]/[file]" // PVE EDIT
 		var/datum/parsed_map/pm = new(file(full_path))
 		var/bounds = pm?.bounds
 		if (!bounds)
@@ -203,12 +204,13 @@ SUBSYSTEM_DEF(mapping)
 		INIT_ANNOUNCE("Loaded [name] in [(REALTIMEOFDAY - start_time)/10]s!")
 	return parsed_maps
 
-/datum/controller/subsystem/mapping/proc/Loadship(list/errorList, name, path, files, list/traits, list/default_traits, silent = FALSE, override_map_path = "maps/")
-	LoadGroup(errorList, name, path, files, traits, default_traits, silent, override_map_path = override_map_path)
-	GLOB.gamemode_roles["Distress Signal: Lowpop"] = GLOB.platoon_to_role_list[MAIN_SHIP_PLATOON]
+// PVE EDIT START
+/datum/controller/subsystem/mapping/proc/Loadship(list/errorList, name, path, files, list/traits, list/default_traits, silent = FALSE)
+	LoadGroup(errorList, name, path, files, traits, default_traits, silent)
 
-/datum/controller/subsystem/mapping/proc/Loadground(list/errorList, name, path, files, list/traits, list/default_traits, silent = FALSE, override_map_path = "maps/")
-	LoadGroup(errorList, name, path, files, traits, default_traits, silent, override_map_path = override_map_path)
+/datum/controller/subsystem/mapping/proc/Loadground(list/errorList, name, path, files, list/traits, list/default_traits, silent = FALSE)
+	LoadGroup(errorList, name, path, files, traits, default_traits, silent)
+// PVE EDIT END
 
 /datum/controller/subsystem/mapping/proc/loadWorld()
 	//if any of these fail, something has gone horribly, HORRIBLY, wrong
@@ -221,19 +223,15 @@ SUBSYSTEM_DEF(mapping)
 	ground_start = world.maxz + 1
 
 	var/datum/map_config/ground_map = configs[GROUND_MAP]
+	// PVE EDIT START
 	INIT_ANNOUNCE("Loading [ground_map.map_name]...")
-	var/ground_base_path = "maps/"
-	if(ground_map.override_map)
-		ground_base_path = "data/"
-	Loadground(FailedZs, ground_map.map_name, ground_map.map_path, ground_map.map_file, ground_map.traits, ZTRAITS_GROUND, override_map_path = ground_base_path)
+	Loadground(FailedZs, ground_map.map_name, ground_map.dirpath, ground_map.map_file, ground_map.traits, ZTRAITS_GROUND)
 
 	if(!ground_map.disable_ship_map)
 		var/datum/map_config/ship_map = configs[SHIP_MAP]
-		var/ship_base_path = "maps/"
-		if(ship_map.override_map)
-			ship_base_path = "data/"
 		INIT_ANNOUNCE("Loading [ship_map.map_name]...")
-		Loadship(FailedZs, ship_map.map_name, ship_map.map_path, ship_map.map_file, ship_map.traits, ZTRAITS_MAIN_SHIP, override_map_path = ship_base_path)
+		Loadship(FailedZs, ship_map.map_name, ship_map.dirpath, ship_map.map_file, ship_map.traits, ZTRAITS_MAIN_SHIP)
+	// PVE EDIT END
 
 	if(LAZYLEN(FailedZs)) //but seriously, unless the server's filesystem is messed up this will never happen
 		var/msg = "RED ALERT! The following map files failed to load: [FailedZs[1]]"

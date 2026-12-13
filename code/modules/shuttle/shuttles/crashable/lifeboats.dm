@@ -170,3 +170,4 @@
 /datum/map_template/shuttle/lifeboat_compact
 	name = "Compact lifeboat"
 	shuttle_id = MOBILE_SHUTTLE_LIFEBOAT_COMPACT
+	prefix = "modular_pve/maps/shuttles/"
