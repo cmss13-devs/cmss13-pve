@@ -1,8 +1,10 @@
 //turf_flags values
-/// Marks a turf as organic. Used for alien wall and membranes.
+/// Living things, resin for example. Is it really living?
 #define TURF_ORGANIC (1<<0)
+/// Rocks, ice, jungle, etc.
+#define TURF_NATURAL (1<<1)
 /// If a turf is an usused reservation turf awaiting assignment
-#define UNUSED_RESERVATION_TURF (1<<1)
+#define UNUSED_RESERVATION_TURF (1<<2)
 /// If a turf is a reserved turf
 #define RESERVATION_TURF (1<<2)
 #define TURF_DEBRISED (1<<3)
@@ -11,6 +13,7 @@
 #define TURF_BURNT (1<<6)
 #define TURF_BREAKABLE (1<<7)
 #define TURF_BROKEN (1<<8)
+#define RESERVATION_TURF (1<<3)
 
 //ChangeTurf options to change its behavior
 #define CHANGETURF_DEFER_CHANGE (1<<0)

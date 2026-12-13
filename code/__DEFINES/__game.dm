@@ -73,7 +73,9 @@
 
 #define MAP_NAVALIS "Navalis Platform 13"//multiz version
 #define MAP_NAVALIS_SINGLE "Navalis Platform 13 (singlez)" //singlez version
+#define MAP_BLACKSTONE_BRIDGE "Blackstone Bridge" //Whiskey Outpost re-imagined.
 
+#define GAMEMODE_REMOTE_OUTPOST "Remote Outpost"
 #define GAMEMODE_WHISKEY_OUTPOST "Whiskey Outpost"
 #define GAMEMODE_HIVE_WARS "Hive Wars"
 
