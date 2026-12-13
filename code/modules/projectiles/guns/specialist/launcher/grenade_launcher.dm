@@ -360,13 +360,13 @@
 	aim_slowdown = SLOWDOWN_ADS_RIFLE
 	wield_delay = WIELD_DELAY_NORMAL
 	valid_munitions = list(
-		/obj/item/explosive/grenade/high_explosive/impact/rmc20mm,
-		/obj/item/explosive/grenade/high_explosive/airburst/rmc20mm,
-		/obj/item/explosive/grenade/incendiary/airburst/rmc20mm,
-		/obj/item/explosive/grenade/smokebomb/airburst/rmc20mm,
-		/obj/item/explosive/grenade/high_explosive/impact/rmc20mm/holo,
-		/obj/item/explosive/grenade/high_explosive/impact/heap/rmc20mm,
-	)
+							/obj/item/explosive/grenade/high_explosive/impact/rmc20mm,
+							/obj/item/explosive/grenade/high_explosive/airburst/rmc20mm,
+							/obj/item/explosive/grenade/incendiary/airburst/rmc20mm,
+							/obj/item/explosive/grenade/smokebomb/airburst/rmc20mm,
+							/obj/item/explosive/grenade/high_explosive/impact/rmc20mm/holo,
+							/obj/item/explosive/grenade/high_explosive/impact/heap/rmc20mm,
+							)
 	preload = /obj/item/explosive/grenade/high_explosive/impact/rmc20mm
 	starting_attachment_types = list()
 
@@ -436,14 +436,15 @@
 	preload = null
 	is_lobbing = TRUE
 	actions_types = list(/datum/action/item_action/toggle_firing_level)
-	valid_munitions = list(/obj/item/explosive/grenade/slug/baton/m79,
-	/obj/item/explosive/grenade/smokebomb/airburst,
-	/obj/item/explosive/grenade/high_explosive/airburst/starshell,
-	/obj/item/explosive/grenade/incendiary/impact,
-	/obj/item/explosive/grenade/high_explosive/impact,
-	/obj/item/explosive/grenade/high_explosive/impact/frag,
-	/obj/item/explosive/grenade/high_explosive/airburst/buckshot,
-	)
+	valid_munitions = list(
+							/obj/item/explosive/grenade/slug/baton/m79,
+							/obj/item/explosive/grenade/smokebomb/airburst,
+							/obj/item/explosive/grenade/high_explosive/airburst/starshell,
+							/obj/item/explosive/grenade/incendiary/impact,
+							/obj/item/explosive/grenade/high_explosive/impact,
+							/obj/item/explosive/grenade/high_explosive/impact/frag,
+							/obj/item/explosive/grenade/high_explosive/airburst/buckshot,
+							)
 
 	fire_sound = 'sound/weapons/handling/m79_shoot.ogg'
 	cocked_sound = 'sound/weapons/handling/m79_break_open.ogg'
@@ -477,19 +478,22 @@
 	name = "\improper modified M79 grenade launcher"
 	desc = "A heavy, low-angle grenade launcher. It's been in use since the Vietnam War, though this version has been modified to fire standard USCM 30mm grenades. The wooden furniture is, in fact, an attempt at modernization and is made of painted hardened polykevlon."
 	flags_item = TWOHANDED|SMARTGUNNER_BACKPACK_OVERRIDE
-	valid_munitions = list(/obj/item/explosive/grenade/high_explosive,
-	/obj/item/explosive/grenade/high_explosive/frag,
-	/obj/item/explosive/grenade/high_explosive/impact/tmfrag,
-	/obj/item/explosive/grenade/high_explosive/impact/heap,
-	/obj/item/explosive/grenade/high_explosive/impact/flare,
-	/obj/item/explosive/grenade/incendiary,
-	/obj/item/explosive/grenade/smokebomb,
-	/obj/item/explosive/grenade/high_explosive/airburst/buckshot,
-	/obj/item/explosive/grenade/metal_foam,
-	/obj/item/explosive/grenade/tear/marine,
-	/obj/item/explosive/grenade/phosphorus,
-	)
-	disallowed_grenade_types = list(/obj/item/explosive/grenade/spawnergrenade,
+	valid_munitions = list(
+							/obj/item/explosive/grenade/high_explosive,
+							/obj/item/explosive/grenade/high_explosive/frag,
+							/obj/item/explosive/grenade/high_explosive/impact/tmfrag,
+							/obj/item/explosive/grenade/high_explosive/impact/heap,
+							/obj/item/explosive/grenade/high_explosive/impact/flare,
+							/obj/item/explosive/grenade/incendiary,
+							/obj/item/explosive/grenade/smokebomb,
+							/obj/item/explosive/grenade/high_explosive/airburst/buckshot,
+							/obj/item/explosive/grenade/metal_foam,
+							/obj/item/explosive/grenade/tear/marine,
+							/obj/item/explosive/grenade/phosphorus,
+							)
+
+	disallowed_grenade_types = list(
+										/obj/item/explosive/grenade/spawnergrenade,
 										/obj/item/explosive/grenade/alien,
 										/obj/item/explosive/grenade/nerve_gas,
 										/obj/item/explosive/grenade/incendiary/bursting_pipe,
