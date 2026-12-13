@@ -366,7 +366,7 @@
 		/obj/item/explosive/grenade/smokebomb/airburst/rmc20mm,
 		/obj/item/explosive/grenade/high_explosive/impact/rmc20mm/holo,
 		/obj/item/explosive/grenade/high_explosive/impact/heap/rmc20mm,
-		)
+	)
 	preload = /obj/item/explosive/grenade/high_explosive/impact/rmc20mm
 	starting_attachment_types = list()
 
@@ -444,7 +444,7 @@
 		/obj/item/explosive/grenade/high_explosive/impact,
 		/obj/item/explosive/grenade/high_explosive/impact/frag,
 		/obj/item/explosive/grenade/high_explosive/airburst/buckshot,
-		)
+	)
 
 	fire_sound = 'sound/weapons/handling/m79_shoot.ogg'
 	cocked_sound = 'sound/weapons/handling/m79_break_open.ogg'
@@ -490,7 +490,7 @@
 		/obj/item/explosive/grenade/metal_foam,
 		/obj/item/explosive/grenade/tear/marine,
 		/obj/item/explosive/grenade/phosphorus,
-		)
+	)
 
 	disallowed_grenade_types = list(
 		/obj/item/explosive/grenade/spawnergrenade,
@@ -504,7 +504,7 @@
 		/obj/item/explosive/grenade/high_explosive/stick,
 		/obj/item/explosive/grenade/high_explosive/upp,
 		/obj/item/explosive/grenade/high_explosive/m15,
-		)
+	)
 
 /obj/item/weapon/gun/launcher/grenade/m81/m79/modified/handle_starting_attachment()
 	..()
