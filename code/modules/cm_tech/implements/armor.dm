@@ -171,6 +171,126 @@
 /obj/item/clothing/accessory/health/ceramic_plate/take_slash_damage(mob/living/user, list/slashdata)
 	return
 
+/obj/item/clothing/accessory/health/ceramic_plate/marine
+	name = "ASAPP armor plate"
+	desc = "Advanced Small Arms Protective Plate is a modular clip-on armor plate, designed to provide additional protection for USCMC combat personell, gives you extremely good protection against any bullet types, stops full metal jacket, armor piercing and even HEAP rounds."
+	icon_state = "armor_plate_100"
+	base_icon_state = "armor_plate"
+	overlay_state = "armor_plate_100"
+	slot = ACCESSORY_SLOT_PLATE
+	armor_health = 300
+	armor_maxhealth = 300
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc
+	name = "ASAPP/2 armor plate"
+	desc = "A revolutionary improvement over the standard ASAPP armor insert, this thing can be slipped into your uniform to provide unmatched protective ability. Too bad it's expensive as all hell."
+	icon_state = "armor_plate_100"
+	base_icon_state = "armor_plate"
+	overlay_state = "armor_plate_100"
+	slot = ACCESSORY_SLOT_PLATE
+	armor_health = 300
+	armor_maxhealth = 300
+
+	var/mob/living/carbon/human/wearer
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/on_attached(obj/item/clothing/S, mob/living/carbon/human/user)
+	for(var/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/plate in S.accessories)
+		if(plate != src)
+			to_chat(user, SPAN_WARNING("[S] already has an ASAPP/2 armor plate attached."))
+			S.accessories -= src
+			has_suit = null
+			if(istype(user))
+				user.put_in_active_hand(src)
+			return FALSE
+
+	. = ..()
+	if(!.)
+		return
+
+	wearer = user
+	RegisterSignal(user, COMSIG_ITEM_EQUIPPED, PROC_REF(check_equipped_armor))
+	enforce_armor_restriction()
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/on_removed(mob/living/user, obj/item/clothing/C)
+	. = ..()
+	if(wearer)
+		UnregisterSignal(wearer, COMSIG_ITEM_EQUIPPED)
+	wearer = null
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/proc/check_equipped_armor(mob/living/carbon/human/user, obj/item/clothing/I, slot)
+	SIGNAL_HANDLER
+
+	if(slot == WEAR_JACKET || slot == WEAR_HEAD)
+		if(item_has_armor(I))
+			to_chat(user, SPAN_WARNING("The ASAPP/2 armor plate prevents you from wearing [I]."))
+			user.drop_inv_item_on_ground(I)
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/proc/item_has_armor(obj/item/I)
+	if(istype(I, /obj/item/clothing/suit/storage/marine))
+		return TRUE
+
+	if(istype(I, /obj/item/clothing/head/helmet/marine))
+		return TRUE
+
+	return FALSE
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/proc/enforce_armor_restriction()
+	if(!wearer)
+		return
+
+	if(wearer.wear_suit && item_has_armor(wearer.wear_suit))
+		to_chat(wearer, SPAN_WARNING("The ASAPP/2 armor plate forces you to remove [wearer.wear_suit]."))
+		wearer.drop_inv_item_on_ground(wearer.wear_suit)
+
+	if(wearer.head && item_has_armor(wearer.head))
+		to_chat(wearer, SPAN_WARNING("The ASAPP/2 armor plate forces you to remove [wearer.head]."))
+		wearer.drop_inv_item_on_ground(wearer.head)
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/Initialize(mapload)
+	. = ..()
+	addtimer(CALLBACK(src, PROC_REF(regenerate_armor)), 1 SECONDS, TIMER_LOOP)
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine/marsoc/proc/regenerate_armor()
+	if(armor_health < armor_maxhealth)
+		armor_health = min(armor_health + 15, armor_maxhealth)
+		update_icon()
+	enforce_armor_restriction()
+
+/obj/item/clothing/accessory/health/ceramic_plate/marine
+	name = "ASAPP armor plate"
+	desc = "Advanced Small Arms Protective Plate is a modular clip-on armor plate, designed to provide additional protection for USCMC combat personell, gives you extremely good protection against any bullet types, stops full metal jacket, armor piercing and even HEAP rounds."
+	icon_state = "armor_plate_100"
+	base_icon_state = "armor_plate"
+	overlay_state = "armor_plate_100"
+	slot = ACCESSORY_SLOT_PLATE
+	armor_health = 300
+	armor_maxhealth = 300
+
+/obj/item/clothing/accessory/health/ceramic_plate/twe
+	name = "HASP armor plate"
+	desc = "Hyper Advanced Shield Plate is a modular clip-on armor plate, designed to provide additional protection for RMC combat personell, gives you extremely good protection against any bullet types, stops full metal jacket, armor piercing and even HEAP rounds. This plate includes titanium and can stop even super sonic rounds."
+	icon_state = "regular2_100"
+	base_icon_state = "regular2"
+	slot = ACCESSORY_SLOT_PLATE2
+	armor_health = 350
+	armor_maxhealth = 350
+
+/obj/item/clothing/accessory/health/ceramic_plate/twe/wy
+	desc = "Hyper Advanced Shield Plate is a modular clip-on armor plate, designed to provide additional protection for RMC combat personell, though this one has been painted white for service with Weyland Yutani's elite tactical teams. gives you extremely good protection against any bullet types, stops full metal jacket, armor piercing and even HEAP rounds. This plate includes titanium and can stop even super sonic rounds."
+	icon_state = "pmc_armor_plate_100"
+	overlay_state = "pmc_armor_plate_100"
+	base_icon_state = "pmc_armor_plate"
+
+/obj/item/clothing/accessory/health/ceramic_plate/upp
+	name = "TNAP armor plate"
+	desc = "Titanium Nanocrystalline Alloy Plate is a modular clip-on armor plate, designed to provide additional protection for UPP combat personell, gives you extremely good protection against any bullet types, stops full metal jacket, armor piercing and even HEAP rounds. This plate can stop almost any firearm rounds and have highest protection."
+	icon_state = "ceramic2_100"
+	base_icon_state = "ceramic2"
+	overlay_state = "armor_plate_100"
+	slot = ACCESSORY_SLOT_PLATE3
+	armor_health = 400
+	armor_maxhealth = 400
+
 /obj/item/clothing/accessory/health/scrap
 	name = "scrap metal"
 	desc = "A weak armor plate, only able to protect from a little bit of damage. Perhaps that will be enough."

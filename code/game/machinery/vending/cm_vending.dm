@@ -562,11 +562,6 @@ GLOBAL_LIST_EMPTY(vending_products)
 								vend_fail()
 								return FALSE
 
-							else if(!user.skills || user.skills.get_skill_level(SKILL_SPEC_WEAPONS) != SKILL_SPEC_TRAINED)
-								to_chat(user, SPAN_WARNING("You already have a specialization."))
-								vend_fail()
-								return FALSE
-
 							var/p_name = itemspec[1]
 							if(!(p_name in GLOB.specialist_set_name_dict))
 								return
@@ -846,8 +841,9 @@ GLOBAL_LIST_EMPTY(vending_products)
 
 /obj/structure/machinery/cm_vending/gear/Initialize()
 	. = ..()
-	if(z in SSmapping.levels_by_trait(ZTRAIT_GROUND))
+/*	if(z in SSmapping.levels_by_trait(ZTRAIT_GROUND))
 		malfunction()
+*/	//Until I big-brain how to make this not-ass for groundmap only missions, this'll do
 
 /obj/structure/machinery/cm_vending/gear/ui_static_data(mob/user)
 	. = ..(user)
@@ -868,8 +864,9 @@ GLOBAL_LIST_EMPTY(vending_products)
 
 /obj/structure/machinery/cm_vending/clothing/Initialize()
 	. = ..()
-	if(z in SSmapping.levels_by_trait(ZTRAIT_GROUND))
+/*	if(z in SSmapping.levels_by_trait(ZTRAIT_GROUND))
 		malfunction()
+*/	//Until I big-brain how to make this not-ass for groundmap only missions, this'll do
 
 /obj/structure/machinery/cm_vending/clothing/ui_static_data(mob/user)
 	. = ..(user)
