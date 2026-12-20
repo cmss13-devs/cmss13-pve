@@ -5,3 +5,6 @@
       time on 0 range and ignoring dir changes)
   - bugfix: Fixed dynamic_light_source listening to its own mask for dir changes rather
       than holder
+2026-12-20:
+  Drathek:
+  - bugfix: Fixed powerloader lights behaving weirdly if spawned in a crate
