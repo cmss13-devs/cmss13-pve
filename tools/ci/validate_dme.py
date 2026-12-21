@@ -42,7 +42,7 @@ offset = total - len(lines)
 print(f"{offset} lines were ignored in output")
 fail_no_include = False
 
-for code_file in glob.glob("code/**/*.dm", recursive=True):
+for code_file in glob.glob("code/**/*.dm", recursive=True) + glob.glob("modular_pve/code/**/*.dm", recursive=True): # PVE EDIT
     dm_path = code_file.replace('/', '\\')
 
     included = f"#include \"{dm_path}\"" in lines

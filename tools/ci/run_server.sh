@@ -9,7 +9,13 @@ tools/deploy.sh ci_test
 mkdir ci_test/data
 
 #set the map
-cp maps/$MAP.json ci_test/data/next_map.json
+# PVE EDIT START
+if [ -f "modular_pve/maps/$MAP.json" ]; then
+	cp modular_pve/maps/$MAP.json ci_test/data/next_map.json
+else
+	cp maps/$MAP.json ci_test/data/next_map.json
+fi
+# PVE EDIT END
 cp maps/templates/space.json ci_test/data/next_ship.json
 
 cd ci_test
