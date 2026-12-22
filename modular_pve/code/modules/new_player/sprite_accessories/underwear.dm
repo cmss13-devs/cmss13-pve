@@ -64,7 +64,7 @@ GLOBAL_LIST_INIT_TYPED(underwear_restricted, /datum/sprite_accessory/underwear, 
 
 // Both
 
-/datum/sprite_accessory/underwear/boxers
+/datum/sprite_accessory/underwear/boxers // Beginning of modular changes
 	name = "White Boxers"
 	icon_state = "white_boxers"
 	gender = NEUTER
@@ -102,11 +102,11 @@ GLOBAL_LIST_INIT_TYPED(underwear_restricted, /datum/sprite_accessory/underwear, 
 
 /datum/sprite_accessory/underwear/briefs
 	name = "White Briefs"
-	icon_state = "white_briefs"
+	icon_state = "white_briefs" // End of modular changes
 	gender = NEUTER
 	camo_conforming = FALSE
 
-/datum/sprite_accessory/underwear/briefs/black
+/datum/sprite_accessory/underwear/briefs/black // Beginning of modular changes
 	name = "Black Briefs"
 	icon_state = "black_briefs"
 
@@ -124,4 +124,4 @@ GLOBAL_LIST_INIT_TYPED(underwear_restricted, /datum/sprite_accessory/underwear, 
 
 /datum/sprite_accessory/underwear/panties/grey
 	name = "Grey Panties"
-	icon_state = "grey_satin"
+	icon_state = "grey_satin" // End of modular changes

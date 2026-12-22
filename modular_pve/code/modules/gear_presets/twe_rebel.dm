@@ -54,7 +54,7 @@
 	random_name = "[first_name] [last_name]"
 	new_human.change_real_name(new_human, random_name)
 	new_human.age = rand(20,45)
-	add_civilian_underwear(new_human)
+	add_civilian_underwear(new_human) // Modular change
 
 //*****************************************************************************************************/
 

@@ -61,7 +61,7 @@
 	faction = FACTION_MERCENARY
 
 /datum/equipment_preset/mercenary/grunt/load_gear(mob/living/carbon/human/new_human)
-	add_civilian_underwear(new_human)
+	add_civilian_underwear(new_human) // // Modular change, all future of the same unmarked for my own sanity
 	//back
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/satchel/black, WEAR_BACK)
 	//face

@@ -309,7 +309,7 @@
 /datum/equipment_preset/proc/load_skills(mob/living/carbon/human/new_human, client/mob_client)
 	new_human.set_skills(skills)
 
-/datum/equipment_preset/proc/load_underwear(mob/living/carbon/human/new_human, client/mob_client)
+/datum/equipment_preset/proc/load_underwear(mob/living/carbon/human/new_human, client/mob_client) // Modular change
 	return
 
 /datum/equipment_preset/proc/load_id(mob/living/carbon/human/new_human, client/mob_client)
@@ -357,7 +357,7 @@
 	load_race(new_human, mob_client)
 	if(randomise || uses_special_name)
 		load_name(new_human, randomise, mob_client)
-		load_underwear(new_human, randomise, mob_client)
+		load_underwear(new_human, randomise, mob_client) // Modular change
 	else if(origin_override)
 		var/datum/origin/origin = GLOB.origins[origin_override]
 		new_human.name = origin.correct_name(new_human.name, new_human.gender)
@@ -1756,7 +1756,7 @@ GLOBAL_LIST_INIT(rebel_ua_pistols, list(
 			uniform.roll_suit_jacket(new_human)
 		if(2)
 			uniform.roll_suit_sleeves(new_human)
-	new_human.equip_to_slot_or_del(uniform, WEAR_BODY)
+	new_human.equip_to_slot_or_del(uniform, WEAR_BODY) // Beginning of modular changes
 
 /datum/equipment_preset/proc/add_canc_rifle(mob/living/carbon/human/new_human)
 	if(!istype(new_human))
@@ -1882,4 +1882,4 @@ GLOBAL_LIST_INIT(rebel_ua_pistols, list(
 		new_human.undershirt = pick("US Army Undershirt","US Army Undershirt (Sleeveless)","None","White Undershirt","White Undershirt (Sleeveless)")
 	else
 		new_human.undershirt = pick("US Army Undershirt","US Army Undershirt (Sleeveless)","White Undershirt","White Undershirt (Sleeveless)")
-	new_human.underwear = "USA Boxers"
+	new_human.underwear = "USA Boxers" // End of modular changes

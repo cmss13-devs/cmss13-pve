@@ -92,7 +92,7 @@
 	else
 		new_human.equip_to_slot_or_del(new /obj/item/weapon/gun/rifle/m46c(new_human), WEAR_J_STORE)
 
-/datum/equipment_preset/uscm/load_underwear(mob/living/carbon/human/new_human, client/mob_client)
+/datum/equipment_preset/uscm/load_underwear(mob/living/carbon/human/new_human, client/mob_client) // Modular change
 	add_uscm_underwear(new_human)
 //*****************************************************************************************************/
 /datum/equipment_preset/uscm/pfc
@@ -128,7 +128,7 @@
 	faction = FACTION_UPP
 
 /datum/equipment_preset/uscm/pfc/upp/load_gear(mob/living/carbon/human/new_human)
-	add_upp_underwear(new_human)
+	add_upp_underwear(new_human) // Modular change
 
 /datum/equipment_preset/uscm/pfc/upp/private
 	name = parent_type::name + " (E1 Rank)"
@@ -187,7 +187,7 @@
 	faction = FACTION_UPP
 
 /datum/equipment_preset/uscm/sg/upp/load_gear(mob/living/carbon/human/new_human)
-	add_upp_underwear(new_human)
+	add_upp_underwear(new_human) // Modular change
 
 /datum/equipment_preset/uscm/sg/upp/corporal
 	name = parent_type::name + " (E3 Rank)"
@@ -282,7 +282,7 @@
 	faction = FACTION_UPP
 
 /datum/equipment_preset/uscm/medic/upp/load_gear(mob/living/carbon/human/new_human)
-	add_upp_underwear(new_human)
+	add_upp_underwear(new_human) // Modular change
 
 /datum/equipment_preset/uscm/medic/upp/corporal
 	name = parent_type::name + " (E3 Rank)"
@@ -343,7 +343,7 @@
 	faction = FACTION_UPP
 
 /datum/equipment_preset/uscm/tl/upp/load_gear(mob/living/carbon/human/new_human)
-	add_upp_underwear(new_human)
+	add_upp_underwear(new_human) // Modular change
 
 /datum/equipment_preset/uscm/tl/upp/junior_sergeant
 	name = parent_type::name + " (E4 Rank)"
@@ -418,7 +418,7 @@
 	faction = FACTION_UPP
 
 /datum/equipment_preset/uscm/leader/upp/load_gear(mob/living/carbon/human/new_human)
-	add_upp_underwear(new_human)
+	add_upp_underwear(new_human) // Modular change
 
 /datum/equipment_preset/uscm/leader/upp/senior_sergeant
 	name = parent_type::name + " (E6 Rank)"

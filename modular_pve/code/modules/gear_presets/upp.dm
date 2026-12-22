@@ -459,7 +459,7 @@
 
 /datum/equipment_preset/upp/rifleman/load_gear(mob/living/carbon/human/new_human)
 
-	add_upp_underwear(new_human)
+	add_upp_underwear(new_human) // Modular change, all future of the same unmarked for my own sanity
 	//back
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/lightpack/upp(new_human), WEAR_BACK)
 	new_human.equip_to_slot_or_del(new /obj/item/reagent_container/food/drinks/flask/canteen, WEAR_IN_BACK)
@@ -1233,7 +1233,7 @@
 
 /datum/equipment_preset/upp/colonist/load_gear(mob/living/carbon/human/new_human)
 
-	add_civilian_underwear(new_human)
+	add_civilian_underwear(new_human) // Modular change, all future of the same unmarked for my own sanity
 	//back
 	add_random_satchel(new_human)
 	//face

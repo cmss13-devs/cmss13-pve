@@ -40,8 +40,8 @@
 	var/age = 30 //Player's age (pure fluff)
 	var/b_type = "A+" //Player's bloodtype
 
-	var/underwear = "White Boxers" //Which underwear the player wants
-	var/undershirt = "White Undershirt (Sleeveless)" //Which undershirt the player wants.
+	var/underwear = "White Boxers" //Which underwear the player wants, Modular change
+	var/undershirt = "White Undershirt (Sleeveless)" //Which undershirt the player wants, Modular change
 	var/backbag = 2 //Which backpack type the player has chosen. Satchel or Backpack.
 
 	var/datum/species/species //Contains icon generation and language information, set during New().

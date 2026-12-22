@@ -65,7 +65,7 @@ GLOBAL_LIST_INIT_TYPED(undershirt_restricted, /datum/sprite_accessory/undershirt
 
 // Plural
 
-/datum/sprite_accessory/undershirt/marine
+/datum/sprite_accessory/undershirt/marine // Beginning of modular changes
 	name = "USCM Undershirt"
 	icon_state = "undershirt_uscm_short"
 
@@ -138,7 +138,7 @@ GLOBAL_LIST_INIT_TYPED(undershirt_restricted, /datum/sprite_accessory/undershirt
 	name = "Black Sports Bra"
 	icon_state = "sports_black"
 
-// Restricted
+// Restricted, End of modular changes
 
 /datum/sprite_accessory/undershirt/telnyashka
 	name = "Naval Infantry Telnyashka"
@@ -155,7 +155,7 @@ GLOBAL_LIST_INIT_TYPED(undershirt_restricted, /datum/sprite_accessory/undershirt
 	icon_state = "telnyashka_red"
 	restricted = TRUE
 
-/datum/sprite_accessory/undershirt/army
+/datum/sprite_accessory/undershirt/army // Beginning of modular changes
 	name = "US Army Undershirt"
 	icon_state = "undershirt_army_short"
 	restricted = TRUE
@@ -165,7 +165,7 @@ GLOBAL_LIST_INIT_TYPED(undershirt_restricted, /datum/sprite_accessory/undershirt
 	icon_state = "undershirt_army"
 	restricted = TRUE
 
-/datum/sprite_accessory/undershirt/black/long
+/datum/sprite_accessory/undershirt/black/long // End of modular changes
 	name = "Black Undershirt (Long Sleeve)"
 	icon_state = "undershirt_black_long"
 	restricted = TRUE

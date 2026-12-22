@@ -20,7 +20,7 @@
 	assignment = "Rifleman"
 
 /datum/equipment_preset/canc/remnant/load_gear(mob/living/carbon/human/new_human)
-	add_civilian_underwear(new_human)
+	add_civilian_underwear(new_human) // Modular change, all future of the same unmarked for my own sanity
 	//back
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/lightpack/upp(new_human), WEAR_BACK)
 	new_human.equip_to_slot_or_del(new /obj/item/roller/bedroll(new_human), WEAR_IN_BACK)

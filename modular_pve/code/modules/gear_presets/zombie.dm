@@ -44,7 +44,7 @@
 	flags = EQUIPMENT_PRESET_EXTRA
 
 /datum/equipment_preset/zombie/ua_marine/load_gear(mob/living/carbon/human/new_human)
-	add_uscm_underwear(new_human)
+	add_uscm_underwear(new_human) // Modular change, all future of the same unmarked for my own sanity
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/marine/satchel(new_human), WEAR_BACK)
 	new_human.equip_to_slot_or_del(new /obj/item/tool/weldingtool(new_human), WEAR_IN_BACK)
 	new_human.equip_to_slot_or_del(new /obj/item/tool/wirecutters(new_human), WEAR_IN_BACK)
@@ -99,7 +99,7 @@
 	return "Class C Inhabitant"
 
 /datum/equipment_preset/zombie/bluecollar/load_gear(mob/living/carbon/human/new_human)
-	add_civilian_underwear(new_human)
+	add_civilian_underwear(new_human) // Modular change, all future of the same unmarked for my own sanity
 	//back
 	add_random_satchel(new_human)
 	//face
@@ -119,7 +119,7 @@
 	flags = EQUIPMENT_PRESET_EXTRA
 
 /datum/equipment_preset/zombie/upp_rifleman/load_gear(mob/living/carbon/human/new_human)
-	add_upp_underwear(new_human)
+	add_upp_underwear(new_human) // Modular change, all future of the same unmarked for my own sanity
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/lightpack/upp(new_human), WEAR_BACK)
 	new_human.equip_to_slot_or_del(new /obj/item/reagent_container/food/drinks/flask/canteen, WEAR_IN_BACK)
 	new_human.equip_to_slot_or_del(new /obj/item/storage/box/packet/high_explosive/upp/impact, WEAR_IN_BACK)

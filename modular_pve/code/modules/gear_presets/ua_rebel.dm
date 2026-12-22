@@ -21,7 +21,7 @@
 	paygrades = list(PAY_SHORT_REB = JOB_PLAYTIME_TIER_0)
 
 /datum/equipment_preset/rebel/guerilla/load_gear(mob/living/carbon/human/new_human)
-	add_civilian_underwear(new_human)
+	add_civilian_underwear(new_human) // Modular change, all future of the same unmarked for my own sanity
 	//back
 	add_random_satchel(new_human)
 	//face
