@@ -91,6 +91,10 @@
 		return
 	message = parsed["message"]
 
+	var/list/speech_data = list("message" = message)
+	SEND_SIGNAL(src, COMSIG_HUMAN_IMPRINT_PRE_SAY, speech_data)
+	message = speech_data["message"]
+
 	if(!filter_message(src, message))
 		return
 

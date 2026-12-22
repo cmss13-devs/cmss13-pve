@@ -135,6 +135,9 @@
 	if(target.stat == DEAD)
 		return FALSE
 
+	if(HAS_TRAIT(target, TRAIT_IMPRINT_SAFE))
+		return FALSE
+
 	if(!shoot_to_kill && (target.stat == UNCONSCIOUS || (locate(/datum/effects/crit) in target.effects_list)))
 		return FALSE
 

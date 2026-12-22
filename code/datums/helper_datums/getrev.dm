@@ -70,7 +70,8 @@ GLOBAL_DATUM_INIT(revdata, /datum/getrev, new)
 	var/pc = revdata.originmastercommit
 	if(pc)
 		msg += "Master commit: <a href=\"[CONFIG_GET(string/githuburl)]/commit/[pc]\">[pc]</a>"
-	if(length(revdata.testmerge))
+	// Test merges are staff-only: a test-merged op's PR title would spoil it.
+	if(length(revdata.testmerge) && CLIENT_IS_STAFF(src))
 		msg += revdata.GetTestMergeInfo()
 	if(revdata.commit && revdata.commit != revdata.originmastercommit)
 		msg += "Local commit: [revdata.commit]"

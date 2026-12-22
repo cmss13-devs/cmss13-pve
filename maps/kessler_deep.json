@@ -1,0 +1,14 @@
+{
+    "map_name": "Kessler Deep",
+    "short_name": "Kessler",
+    "map_path": "map_files/kessler_deep",
+    "map_file": "kessler_deep.dmm",
+    "webmap_url": "Sorokyne",
+    "camouflage": "snow",
+    "gamemodes": [
+        "Imprint"
+    ],
+    "environment_traits": {
+        "COLD": true
+    }
+}

@@ -89,6 +89,9 @@
 	if(hard_to_hear)
 		message = stars(message)
 
+	if(GLOB.imprint.active)
+		message = GLOB.imprint.radio_distance_static(src, speaker, message)
+
 	var/speaker_name = speaker.name
 
 	if(vname)
