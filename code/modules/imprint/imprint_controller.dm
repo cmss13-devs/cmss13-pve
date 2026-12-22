@@ -48,6 +48,7 @@ GLOBAL_DATUM_INIT(imprint, /datum/imprint_controller, new)
 		return
 	active = TRUE
 	START_PROCESSING(SSprocessing, src)
+	return_observers_to_lobby()
 
 /datum/imprint_controller/process(delta_time)
 	void_echoes()

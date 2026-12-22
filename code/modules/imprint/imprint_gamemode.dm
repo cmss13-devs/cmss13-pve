@@ -153,3 +153,31 @@
 	preset = /datum/equipment_preset/imprint/quartermaster
 	reserve = TRUE
 	cold_open_text = "You remember counting ration tins. Forty years of rations, for twelve people, and you remember thinking it would never be enough."
+
+// ---------------------------------------------------------------------------
+// No spectators. The op depends on players not knowing what's around the corner, so nobody but the GMs may watch.
+// Players who die or break are still ghosts (the broken ones speak through the noise), but nobody can join as an
+// observer from the lobby, and the living can't ghost out to look around.
+
+/// Is this client barred from observing? TRUE for anyone without event rights while Imprint is (or is about to be) on.
+/proc/imprint_blocks_observing(client/target)
+	if(!target || check_client_rights(target, R_EVENT, FALSE))
+		return FALSE
+	return GLOB.imprint?.active || istype(SSticker?.mode, /datum/game_mode/imprint) || GLOB.master_mode == "Imprint"
+
+/// Sends anyone who chose Observe before the round started back to the lobby.
+/datum/imprint_controller/proc/return_observers_to_lobby()
+	for(var/mob/dead/observer/ghost as anything in GLOB.observer_list.Copy())
+		if(!ghost.client || !ghost.started_as_observer || !imprint_blocks_observing(ghost.client))
+			continue
+		var/mob/new_player/lobby = new()
+		lobby.key = ghost.key
+		lobby.client?.change_view(GLOB.world_view_size)
+		to_chat(lobby, SPAN_WARNING("Observing is disabled during this operation. Only the game masters can watch."))
+		qdel(ghost)
+
+/mob/living/carbon/human/do_ghost()
+	if(stat != DEAD && imprint_blocks_observing(client))
+		to_chat(src, SPAN_WARNING("You can't ghost out during this operation: it would let you see the whole station. If you need to leave, tell the GM (adminhelp) and log out; your body stays where it is."))
+		return
+	return ..()

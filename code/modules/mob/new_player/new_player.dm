@@ -120,6 +120,9 @@
 			if(!SSticker || SSticker.current_state == GAME_STATE_STARTUP)
 				to_chat(src, SPAN_WARNING("The game is still setting up, please try again later."))
 				return
+			if(imprint_blocks_observing(client))
+				to_chat(src, SPAN_WARNING("Observing is disabled during this operation. Only the game masters can watch."))
+				return
 			if(alert(src,"Are you sure you wish to observe? When you observe, you will not be able to join as marine. It might also take some time to become a xeno or responder!","Player Setup","Yes","No") == "Yes")
 				if(!client)
 					return TRUE
