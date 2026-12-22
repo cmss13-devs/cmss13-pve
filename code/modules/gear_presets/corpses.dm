@@ -88,6 +88,7 @@
 	return "Class C Inhabitant"
 
 /datum/equipment_preset/corpse/bluecollar/load_gear(mob/living/carbon/human/new_human)
+	new_human.undershirt = "undershirt"
 	//back
 	add_random_satchel(new_human)
 	//face
@@ -119,6 +120,7 @@
 
 /datum/equipment_preset/corpse/whitecollar/load_gear(mob/living/carbon/human/new_human)
 
+	new_human.undershirt = "undershirt"
 	new_human.equip_to_slot_or_del(new /obj/item/device/radio/headset/distress, WEAR_L_EAR)
 	//back
 	add_random_satchel(new_human)
@@ -148,6 +150,7 @@
 
 /datum/equipment_preset/corpse/researcher/load_gear(mob/living/carbon/human/new_human)
 
+	new_human.undershirt = "undershirt"
 	//back
 	add_random_satchel(new_human)
 	//face
@@ -195,6 +198,7 @@
 
 /datum/equipment_preset/corpse/doctor/load_gear(mob/living/carbon/human/new_human)
 
+	new_human.undershirt = "undershirt"
 	//back
 	add_random_satchel(new_human)
 	//face
@@ -216,6 +220,7 @@
 
 /datum/equipment_preset/corpse/doctor/scrubs/load_gear(mob/living/carbon/human/new_human)
 
+	new_human.undershirt = "undershirt"
 	//back
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/satchel/blue(new_human), WEAR_BACK)
 	//uniform
@@ -245,6 +250,7 @@
 	idtype = /obj/item/card/id
 
 /datum/equipment_preset/corpse/prisoner/load_gear(mob/living/carbon/human/new_human)
+	new_human.undershirt = "undershirt"
 	//uniform
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/under/colonist/prison_boiler(new_human), WEAR_BODY)
 	//limb
@@ -265,6 +271,7 @@
 
 /datum/equipment_preset/corpse/guard/load_gear(mob/living/carbon/human/new_human)
 
+	new_human.undershirt = "undershirt"
 	//back
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/satchel/black, WEAR_BACK)
 	//face
@@ -302,6 +309,7 @@
 
 /datum/equipment_preset/corpse/riot/load_gear(mob/living/carbon/human/new_human)
 
+	new_human.undershirt = "undershirt"
 	//back
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/marine/satchel, WEAR_BACK)
 	//face
@@ -353,6 +361,7 @@
 
 /datum/equipment_preset/colonist/corpse/security/load_gear(mob/living/carbon/human/new_human)
 
+	new_human.undershirt = "undershirt"
 	//back
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/satchel/black, WEAR_BACK)
 	//face
