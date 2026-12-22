@@ -5,6 +5,7 @@ at least one tile, which becomes wall. Doors and windows are placed in those wal
 Coordinates are BYOND's: x right, y up, (1,1) bottom-left.
 """
 import itertools
+import re
 import random
 import string
 import sys
@@ -290,298 +291,185 @@ def cave(cells, a="caves", floor=F_CAVE, keep_clear=1):
 
 
 # ===========================================================================
-# Z1: THE STATION
+# Z1: THE STATION (v3: hand-authored, compact rooms; nothing grows, nothing is carved at random)
 # ===========================================================================
+# Progression: lab (start, keycard door) -> south corridor -> hub. Security (lockdown card) and engineering
+# (habitation breaker) are open. Medical needs the lockdown code, habitation needs the breaker, comms needs the code
+# from habitation's tape deck. Every shortcut (shafts, caves) is bolted at the locked end, so it can only be opened
+# from inside a wing the group has already reached.
 
-# --- Hub atrium: an octagon around the bore lift.
-hub = room("hub", [(69, 65, 91, 87)], "hub", fam="hub", chamfer=6)
-pillars(hub, [(74, 70), (86, 70), (74, 82), (86, 82)])
+SHORTCUT = "/obj/structure/machinery/door/airlock/almayer/maint/colony/imprint_shortcut"
+KEYCARD_DOOR = "/obj/structure/machinery/door/airlock/almayer/generic/imprint_keycard"
+
+# --- Hub atrium: an octagon around the bore lift, four pillars, four doors.
+hub = room("hub", [(72, 68, 88, 84)], "hub", fam="hub", chamfer=5)
+pillars(hub, [(75, 71), (85, 71), (75, 81), (85, 81)])
 for x in range(78, 83):
-    for y in range(76, 81):
+    for y in range(74, 79):
         area[x][y] = A["lift"]
         turf[x][y] = F_GRID
-put(80, 81, "/obj/structure/machinery/imprint_lift_console")
-put(84, 80, "/obj/structure/machinery/imprint_fuse_panel")
-for x in range(77, 84):
-    put(x, 75, "/obj/effect/decal/warning_stripes", dir=1)
+door(80, 67, GENERIC_DOOR, "hub")
+door(80, 85, GENERIC_DOOR, "hub")
+door(71, 76, GENERIC_DOOR, "hub")
+door(89, 76, GENERIC_DOOR, "hub")
 
-# --- South: corridor to the lab, branch east to engineering, the security post and the lab alcove.
-room("s_corr", [(79, 50, 81, 63)], "corr", fam="corr")
-door(80, 64, GENERIC_DOOR, "hub")
-room("eng_link", [(82, 50, 103, 52)], "corr", fam="corr")
-room("security", [(83, 54, 92, 61)], "hub", fam="sec", minus=[(83, 60, 84, 61)])
-door(82, 58, SEC_DOOR, "security")
-windows(82, 56, 82, 56, "security")
-windows(87, 53, 89, 53, "security")
-room("lab_alcove", [(73, 54, 77, 58)], "safe", floor=F_ORANGE, light="warm")
-door(78, 56, GENERIC_DOOR, "lab_alcove")
+# --- South: the corridor from the lab to the hub, security, the lab alcove, the link to engineering.
+room("s_corr", [(79, 53, 81, 66)], "corr", fam="corr")
+door(80, 52, KEYCARD_DOOR, "s_corr")
+room("eng_link", [(82, 53, 104, 55)], "corr", fam="corr")
+room("security", [(83, 57, 90, 63)], "hub", fam="sec")
+door(82, 60, SEC_DOOR, "security")
+window(82, 58, "security")
+room("lab_alcove", [(73, 57, 77, 61)], "safe", floor=F_ORANGE, light="warm")
+door(78, 59, GENERIC_DOOR, "lab_alcove")
+door(72, 59, MAINT_DOOR, "lab_alcove")
 
-# --- The imprint lab complex.
-room("cradle_hall", [(68, 30, 92, 47)], "lab", fam="lab", chamfer=3)
-door(80, 49, "/obj/structure/machinery/door/airlock/almayer/generic/imprint_keycard", "s_corr")
-room("lab_vestibule", [(78, 48, 82, 48)], "lab", fam="lab")  # a short airlock-like strip
-room("observation", [(94, 36, 101, 46)], "lab", fam="lab")
-windows(93, 37, 93, 41, "observation")
-door(93, 43, MED_DOOR, "observation")
-room("scanning", [(68, 20, 78, 28)], "lab", floor=F_STERILE)
-door(73, 29, MED_DOOR, "scanning")
-room("print_store", [(80, 20, 92, 28)], "lab", floor=F_FREEZER)
-door(86, 29, ENG_DOOR, "print_store")
-door(79, 24, MED_DOOR, "scanning")
-room("records", [(56, 32, 66, 44)], "lab", floor=F_FAKEWOOD, minus=[(56, 41, 58, 44)])
-door(67, 38, GENERIC_DOOR, "records")
+# --- The imprint lab: the cradle hall around the array, a vestibule to the keycard door, and four side rooms.
+room("cradle_hall", [(72, 36, 88, 46)], "lab", fam="lab", chamfer=3)
+room("lab_vestibule", [(78, 47, 82, 51)], "lab", fam="lab")
+room("observation", [(90, 38, 95, 45)], "lab", fam="lab")
+door(89, 41, MED_DOOR, "observation")
+for y in (39, 40, 42, 43):
+    window(89, y, "observation")
+room("records", [(64, 38, 70, 45)], "lab", floor=F_FAKEWOOD)
+door(71, 41, GENERIC_DOOR, "records")
+room("scanning", [(73, 29, 79, 34)], "lab", floor=F_STERILE)
+door(76, 35, MED_DOOR, "scanning")
+room("print_store", [(81, 29, 87, 34)], "lab", floor=F_FREEZER)
+door(84, 35, ENG_DOOR, "print_store")
 
-# --- West: medical.
-room("w_corr", [(58, 75, 67, 77)], "corr", fam="corr")
-door(68, 76, GENERIC_DOOR, "hub")
-door(57, 76, "/obj/structure/machinery/door/airlock/almayer/generic/imprint_keypad/medical", "w_corr")
-room("med_corr", [(20, 75, 56, 77), (30, 78, 32, 100)], "corr", fam="corr")
-room("infirmary", [(34, 79, 56, 90)], "med", fam="med", chamfer=2)
-door(40, 78, MED_DOOR, "infirmary")
-door(51, 78, MED_DOOR, "infirmary")
-windows(44, 78, 47, 78, "infirmary")
-room("print_bay", [(20, 79, 28, 90)], "med", fam="lab")
-door(29, 85, MED_DOOR, "print_bay")
-windows(29, 81, 29, 82, "print_bay")
-room("quarantine", [(20, 93, 28, 100)], "med", fam="med")
-door(29, 96, MED_DOOR, "quarantine")
-windows(29, 98, 29, 99, "quarantine")
-room("surgery", [(34, 63, 42, 73)], "med", fam="med")
-door(38, 74, MED_DOOR, "surgery")
-room("med_alcove", [(44, 67, 48, 71)], "safe", floor=F_ORANGE, light="warm")
-door(46, 72, MED_DOOR, "med_alcove")
-room("pharmacy", [(50, 62, 56, 73)], "med", fam="med", minus=[(55, 62, 56, 64)])
-door(53, 74, MED_DOOR, "pharmacy")
-windows(50, 74, 51, 74, "pharmacy")
-room("morgue", [(18, 66, 28, 73)], "morgue", floor=F_BLUE)
-door(23, 74, MED_DOOR, "morgue")
-room("cold_store", [(18, 58, 28, 64)], "morgue", floor=F_ICE, minus=[(26, 58, 28, 59)])
-door(21, 65, ENG_DOOR, "cold_store")
-room("med_office", [(44, 93, 48, 100)], "med", floor=F_FAKEWOOD)
-door(43, 97, GENERIC_DOOR, "med_office")
-room("med_north", [(34, 93, 42, 100)], "med", fam="med")
-door(33, 96, MED_DOOR, "med_north")
+# --- West: medical. One corridor; rooms either side; the morgue and its cold store at the far end.
+room("w_corr", [(62, 75, 70, 77)], "corr", fam="corr")
+door(61, 76, "/obj/structure/machinery/door/airlock/almayer/generic/imprint_keypad/medical", "w_corr")
+room("med_corr", [(40, 75, 60, 77)], "med", fam="med")
+room("triage", [(52, 79, 59, 84)], "med", fam="med")
+door(55, 78, MED_DOOR, "triage")
+room("infirmary", [(40, 79, 50, 86)], "med", fam="med")
+door(45, 78, MED_DOOR, "infirmary")
+windows(47, 78, 48, 78, "infirmary")
+room("print_bay", [(40, 88, 48, 93)], "med", fam="lab")
+door(45, 87, MED_DOOR, "print_bay")
+room("quarantine", [(52, 86, 58, 92)], "med", fam="med")
+door(55, 85, MED_DOOR, "quarantine")
+window(53, 85, "quarantine")
+room("surgery", [(52, 67, 58, 73)], "med", fam="med")
+door(55, 74, MED_DOOR, "surgery")
+room("med_alcove", [(46, 69, 50, 73)], "safe", floor=F_ORANGE, light="warm")
+door(48, 74, MED_DOOR, "med_alcove")
+door(48, 68, SHORTCUT, "med_alcove", bolt_dir=1)            # bolted on the alcove side: opens from medical only
+room("pharmacy", [(40, 67, 44, 73)], "med", fam="med")
+door(42, 74, MED_DOOR, "pharmacy")
+room("morgue", [(31, 72, 38, 80)], "morgue", floor=F_BLUE)
+door(39, 76, MED_DOOR, "morgue")
+room("cold_store", [(31, 64, 38, 70)], "morgue", floor=F_ICE)
+door(34, 71, ENG_DOOR, "cold_store")
+shaft([(71, 59), (48, 59), (48, 67)], "shaft_lab_med")
 
-# --- North: habitation.
-room("n_corr", [(79, 89, 81, 95)], "corr", fam="corr")
-door(80, 88, GENERIC_DOOR, "hub")
-door(80, 96, "/obj/structure/machinery/door/airlock/almayer/generic/imprint_unpowered", "n_corr")
-room("hab_corr", [(50, 97, 112, 99), (79, 100, 81, 130), (50, 100, 52, 130), (50, 131, 106, 133)], "hab", fam="hab")
-# West block, between the west corridor and the spine.
-hab_rooms = [("bathroom", 101, 109), ("laundry", 111, 116), ("family", 118, 129)]
-room("bathroom", [(54, 101, 63, 109)], "hab", floor=F_FREEZER)
-door(53, 105, GENERIC_DOOR, "bathroom")
-room("laundry", [(54, 111, 63, 116)], "hab", floor=F_KITCHEN)
-door(53, 113, GENERIC_DOOR, "laundry")
-room("family", [(54, 118, 63, 129)], "hab", floor=F_WOOD)
-door(53, 124, GENERIC_DOOR, "family")
-for i, (y1, y2) in enumerate([(101, 105), (107, 111), (113, 117), (119, 123), (125, 129)]):
+# --- North: habitation. A spine up from the hub, a cross corridor, quarters, and the administrator at the top.
+room("n_corr", [(79, 86, 81, 92)], "corr", fam="corr")
+door(80, 93, "/obj/structure/machinery/door/airlock/almayer/generic/imprint_unpowered", "n_corr")
+room("hab_corr", [(79, 94, 81, 127), (64, 110, 104, 112)], "hab", fam="hab")
+room("bathroom", [(69, 94, 77, 100)], "hab", floor=F_FREEZER)
+door(78, 97, GENERIC_DOOR, "bathroom")
+room("mess", [(83, 94, 94, 101)], "hab", fam="hab")
+door(82, 97, GENERIC_DOOR, "mess")
+room("kitchen", [(96, 94, 101, 101)], "hab", floor=F_KITCHEN)
+door(95, 98, GENERIC_DOOR, "kitchen")
+room("family", [(64, 102, 76, 108)], "hab", floor=F_WOOD)
+door(70, 109, GENERIC_DOOR, "family")
+room("rec", [(83, 103, 95, 108)], "hab", floor=F_CARPET)
+door(89, 109, GENERIC_DOOR, "rec")
+room("hab_stores", [(97, 103, 104, 108)], "hab", floor=F_PLATE)
+door(100, 109, GENERIC_DOOR, "hab_stores")
+for i, x1 in enumerate((64, 71, 83, 90)):
     nm = f"quarters_{i + 1}"
-    room(nm, [(65, y1, 77, y2)], "hab", floor=F_FAKEWOOD, light="small")
-    door(78, (y1 + y2) // 2, GENERIC_DOOR, nm)
-door(64, 121, GENERIC_DOOR, "family")  # the family suite opens into quarters 4 as well
-# East side of the spine.
-room("mess", [(83, 101, 100, 113)], "hab", fam="hab", chamfer=2)
-door(82, 104, GENERIC_DOOR, "mess")
-door(82, 110, GENERIC_DOOR, "mess")
-room("kitchen", [(102, 101, 112, 113)], "hab", floor=F_KITCHEN)
-door(101, 107, GENERIC_DOOR, "kitchen")
-door(107, 100, GENERIC_DOOR, "kitchen")
-room("hab_stores", [(89, 115, 100, 120)], "hab", floor=F_PLATE)
-door(94, 114, GENERIC_DOOR, "hab_stores")
-room("hab_alcove", [(103, 115, 107, 119)], "safe", floor=F_ORANGE, light="warm")
-door(105, 114, GENERIC_DOOR, "hab_alcove")
-room("rec", [(83, 122, 100, 129)], "hab", floor=F_CARPET)
-door(82, 125, GENERIC_DOOR, "rec")
-room("hab_closet", [(83, 115, 87, 120)], "hab", floor=F_PLATE)
-door(82, 117, GENERIC_DOOR, "hab_closet")
-# Along the top: two more quarters and the administrator's office and rooms, with windows onto the surface.
-room("quarters_6", [(54, 135, 66, 141)], "hab", floor=F_FAKEWOOD, light="small")
-door(60, 134, GENERIC_DOOR, "quarters_6")
-room("quarters_7", [(68, 135, 80, 141)], "hab", floor=F_FAKEWOOD, light="small")
-door(74, 134, GENERIC_DOOR, "quarters_7")
-room("admin_office", [(84, 135, 95, 141)], "admin", floor=F_WOOD)
-door(90, 134, CMD_DOOR, "admin_office")
-room("admin_quarters", [(97, 135, 108, 143)], "admin", floor=F_CARPET, minus=[(105, 135, 108, 136)])
-door(96, 139, GENERIC_DOOR, "admin_quarters")
-for x1, x2, nm in ((56, 64, "quarters_6"), (70, 78, "quarters_7"), (86, 93, "admin_office"), (99, 106, "admin_quarters")):
-    top = rooms[nm].bbox[3]
-    windows(x1, top + 1, x2, top + 1, nm)
-outside = set()
-for x in range(50, 114):
-    for y in range(143, 150):
-        if kind[x][y] is None:
-            outside.add((x, y))
-for (x, y) in outside:
-    # Only keep surface tiles that sit right behind a window row, so the blizzard is visible but unreachable.
-    pass
+    room(nm, [(x1, 114, x1 + 5, 119)], "hab", floor=F_FAKEWOOD, light="small")
+    door(x1 + 2, 113, GENERIC_DOOR, nm)
+room("hab_alcove", [(100, 114, 104, 118)], "safe", floor=F_ORANGE, light="warm")
+door(102, 113, GENERIC_DOOR, "hab_alcove")
+door(105, 116, MAINT_DOOR, "hab_alcove")
+room("admin_office", [(72, 122, 77, 128)], "admin", floor=F_WOOD)
+door(78, 125, CMD_DOOR, "admin_office")
+room("admin_quarters", [(83, 121, 91, 129)], "admin", floor=F_CARPET)
+door(82, 125, GENERIC_DOOR, "admin_quarters")
+windows(73, 129, 76, 129, "admin_office")
+windows(84, 130, 90, 130, "admin_quarters")
+shaft([(106, 116), (108, 116), (108, 88)], "shaft_hab_comms")
 
-# --- East: comms.
-room("e_corr", [(93, 75, 104, 77)], "corr", fam="corr")
-door(92, 76, GENERIC_DOOR, "hub")
-door(105, 76, "/obj/structure/machinery/door/airlock/almayer/generic/imprint_keypad/comms", "e_corr")
-room("comms_corr", [(106, 75, 140, 77), (124, 62, 126, 74), (124, 78, 126, 90)], "comms", fam="comms")
-room("broadcast", [(106, 79, 122, 90)], "comms", fam="comms", chamfer=2)
-door(114, 78, ENG_DOOR, "broadcast")
-windows(108, 78, 111, 78, "broadcast")
-room("transmitter", [(128, 79, 146, 92)], "comms", fam="comms", chamfer=3)
-door(127, 86, ENG_DOOR, "transmitter")
-door(135, 78, ENG_DOOR, "transmitter")
+# --- East: comms, behind the keypad door.
+room("e_corr", [(90, 75, 98, 77)], "corr", fam="corr")
+door(99, 76, "/obj/structure/machinery/door/airlock/almayer/generic/imprint_keypad/comms", "e_corr")
+room("comms_corr", [(100, 75, 130, 77)], "comms", fam="comms")
+room("broadcast", [(100, 79, 110, 86)], "comms", fam="comms")
+door(105, 78, ENG_DOOR, "broadcast")
+windows(102, 78, 103, 78, "broadcast")
+door(108, 87, SHORTCUT, "broadcast", bolt_dir=2)            # bolted on the broadcast side
+room("operator", [(112, 79, 117, 84)], "comms", floor=F_FAKEWOOD, light="small")
+door(114, 78, GENERIC_DOOR, "operator")
+room("transmitter", [(119, 79, 127, 87)], "comms", fam="comms", chamfer=2)
+door(122, 78, ENG_DOOR, "transmitter")
+room("server", [(100, 66, 110, 73)], "comms", floor=F_SQUARES)
+door(105, 74, ENG_DOOR, "server")
 room("comms_alcove", [(112, 69, 116, 73)], "safe", floor=F_ORANGE, light="warm")
 door(114, 74, GENERIC_DOOR, "comms_alcove")
-room("operator", [(118, 62, 122, 73)], "comms", floor=F_FAKEWOOD, light="small")
-door(120, 74, GENERIC_DOOR, "operator")
-room("server", [(128, 60, 146, 73)], "comms", floor=F_SQUARES)
-door(127, 66, ENG_DOOR, "server")
-door(135, 74, ENG_DOOR, "server")
-room("antenna", [(142, 75, 150, 77)], "comms", floor=F_CATWALK, light="small")
-door(141, 76, MAINT_DOOR, "antenna")
-room("comms_store", [(106, 64, 110, 73)], "comms", floor=F_PLATE)
-door(108, 74, GENERIC_DOOR, "comms_store")
+door(117, 71, SHORTCUT, "comms_alcove", bolt_dir=8)         # bolted on the alcove side
+room("comms_store", [(120, 68, 125, 73)], "comms", floor=F_PLATE)
+door(122, 74, GENERIC_DOOR, "comms_store")
+door(131, 76, SHORTCUT, "comms_corr", bolt_dir=8)           # the antenna hatch onto the east cave, bolted inside
 
 # --- South-east: engineering and mining.
-door(104, 51, ENG_DOOR, "eng_link")
-room("eng_corr", [(105, 50, 140, 52), (120, 18, 122, 49)], "eng", fam="eng")
-room("generator", [(105, 34, 118, 48)], "eng", fam="eng", chamfer=2)
-door(112, 49, ENG_DOOR, "generator")
-door(119, 42, ENG_DOOR, "generator")
-room("workshop", [(124, 38, 140, 48)], "eng", fam="eng")
-door(130, 49, ENG_DOOR, "workshop")
-door(123, 44, ENG_DOOR, "workshop")
-room("eng_stores", [(105, 18, 118, 32)], "eng", floor=F_PLATE)
-door(119, 26, ENG_DOOR, "eng_stores")
-room("core_lab", [(124, 26, 140, 36)], "eng", floor=F_STERILE)
-door(123, 31, ENG_DOOR, "core_lab")
-windows(128, 37, 133, 37, "core_lab")
-room("bore_head", [(124, 10, 148, 24)], "eng", floor=F_CPLATE, chamfer=3)
-door(123, 20, ENG_DOOR, "bore_head")
-door(132, 25, ENG_DOOR, "bore_head")
-room("eng_alcove", [(106, 54, 110, 58)], "safe", floor=F_ORANGE, light="warm")
-door(108, 53, GENERIC_DOOR, "eng_alcove")
+door(105, 54, ENG_DOOR, "eng_link")
+room("eng_corr", [(106, 53, 130, 55), (118, 30, 120, 52)], "eng", fam="eng")
+room("generator", [(106, 57, 116, 64)], "eng", fam="eng")
+door(111, 56, ENG_DOOR, "generator")
+room("eng_alcove", [(122, 57, 126, 61)], "safe", floor=F_ORANGE, light="warm")
+door(124, 56, GENERIC_DOOR, "eng_alcove")
+door(124, 62, MAINT_DOOR, "eng_alcove")
+shaft([(124, 63), (118, 63), (118, 71)], "shaft_eng_comms")
+room("eng_stores", [(106, 44, 116, 51)], "eng", floor=F_PLATE)
+door(117, 48, ENG_DOOR, "eng_stores")
+room("mining_store", [(106, 33, 116, 41)], "eng", floor=F_PLATE)
+door(117, 37, ENG_DOOR, "mining_store")
+room("workshop", [(122, 45, 130, 51)], "eng", fam="eng")
+door(121, 48, ENG_DOOR, "workshop")
+room("core_lab", [(122, 35, 130, 42)], "eng", floor=F_STERILE)
+door(121, 38, ENG_DOOR, "core_lab")
+room("bore_head", [(106, 18, 130, 28)], "eng", floor=F_CPLATE, chamfer=3)
+door(119, 29, ENG_DOOR, "bore_head")
 
-# --- Maintenance shafts between the alcoves. Each ends in a maintenance hatch.
-door(72, 56, MAINT_DOOR, "lab_alcove")
-shaft([(71, 56), (61, 56), (61, 60), (46, 60), (46, 65)], "shaft_lab_med")
-door(46, 66, MAINT_DOOR, "med_alcove")
-door(114, 68, MAINT_DOOR, "comms_alcove")
-shaft([(114, 67), (114, 63), (113, 63), (113, 61), (108, 61), (108, 60)], "shaft_comms_eng")
-door(108, 59, MAINT_DOOR, "eng_alcove")
-door(108, 117, MAINT_DOOR, "hab_alcove")
-shaft([(109, 117), (116, 117), (116, 92)], "shaft_hab_comms")
-door(116, 91, MAINT_DOOR, "broadcast")
+# --- Building mass: undecided tiles inside a wing become wall, not rock.
+footprint([(63, 27, 97, 52)], chamfer=3)                               # lab
+footprint([(71, 52, 105, 65)])                                         # south links, security, lab alcove
+footprint([(29, 63, 62, 95)], chamfer=3)                               # medical
+footprint([(70, 66, 90, 86)], chamfer=6)                               # hub
+footprint([(61, 74, 71, 78), (89, 74, 99, 78), (78, 84, 82, 93)])      # hub corridors
+footprint([(62, 93, 106, 131)], chamfer=2)                             # habitation
+footprint([(98, 64, 130, 89)], chamfer=2)                              # comms
+footprint([(104, 16, 130, 65)], chamfer=3)                             # engineering
 
-# --- Building mass for each wing. Applied after rooms, before caves.
-footprint([(55, 9, 103, 49), (70, 49, 104, 63)], chamfer=4)          # lab complex, security, south links
-footprint([(17, 57, 57, 101)], chamfer=3)                            # medical
-footprint([(49, 96, 113, 134), (53, 134, 109, 144)], chamfer=2)      # habitation
-footprint([(66, 62, 94, 90)], chamfer=7)                             # hub
-footprint([(57, 74, 68, 78), (92, 74, 105, 78), (78, 88, 82, 96)])   # hub corridors
-footprint([(105, 59, 151, 93)], chamfer=3)                           # comms
-footprint([(104, 9, 149, 53)], chamfer=3)                            # engineering
+# --- Cave breaches. The west cave runs from the records office to the morgue cold store, bolted at the cold store;
+# the east cave runs from the bore head to the comms antenna hatch, bolted inside comms.
+door(63, 42, MAINT_DOOR, "records")
+door(34, 63, SHORTCUT, "cold_store", bolt_dir=1)
+door(131, 22, ENG_DOOR, "bore_head")
 
-# --- Cave breaches (placed before growth so rooms grow around them).
-door(55, 37, MAINT_DOOR, "records")
-door(23, 57, ENG_DOOR, "cold_store")
-door(151, 76, MAINT_DOOR, "antenna")
-door(149, 17, ENG_DOOR, "bore_head")
-
-# --- Grow rooms into the building mass, so neighbours share single walls.
-NO_GROW = ("hub", "lab_vestibule", "security")
-
-
-def try_grow(r, dx, dy):
-    edge = [(x, y) for (x, y) in r.tiles if (x + dx, y + dy) not in r.tiles]
-    new = {(x + dx, y + dy) for (x, y) in edge}
-    for (x, y) in new:
-        if kind[x][y] != "fill":
-            return False
-        for ox in (-1, 0, 1):
-            for oy in (-1, 0, 1):
-                nx, ny = x + ox, y + oy
-                if (nx, ny) in r.tiles or (nx, ny) in new:
-                    continue
-                k = kind[nx][ny]
-                if k in ("room", "window", "cave", "outside", "void") or k == "door":
-                    return False
-    for (x, y) in new:
-        kind[x][y] = "room"
-        owner[x][y] = r
-        area[x][y] = A[r.a]
-        turf[x][y] = r.centre_floor()
-        r.tiles.add((x, y))
-    return True
-
-
-for r in list(rooms.values()):
-    if r.name in NO_GROW or r.a in ("safe", "maint", "lift", "corr") or r.name.endswith("corr") or r.name == "eng_link":
-        continue
-    for _ in range(4):
-        grew = False
-        for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            grew |= try_grow(r, *d)
-        if not grew:
-            break
-
-# --- Closets: carve small rooms into any solid building mass big enough to hold one.
-closet_count = 0
-NO_CLOSET_DOOR = ("safe", "lift", "maint")
-
-
-def try_closet(x1, y1):
-    global closet_count
-    if not all(kind[x][y] == "fill" for x in range(x1, x1 + 5) for y in range(y1, y1 + 5)):
-        return
-    x2, y2 = x1 + 4, y1 + 4
-    while x2 - x1 < 10 and all(kind[x2 + 1][y] == "fill" for y in range(y1, y2 + 1)):
-        x2 += 1
-    while y2 - y1 < 8 and all(kind[x][y2 + 1] == "fill" for x in range(x1, x2 + 1)):
-        y2 += 1
-    # Find a ring tile with a real room straight outside it.
-    candidates = []
-    for x in range(x1 + 1, x2):
-        candidates.append((x, y1, 0, -1))
-        candidates.append((x, y2, 0, 1))
-    for y in range(y1 + 1, y2):
-        candidates.append((x1, y, -1, 0))
-        candidates.append((x2, y, 1, 0))
-    rng.shuffle(candidates)
-    for (dx_, dy_, ox, oy) in candidates:
-        o = owner[dx_ + ox][dy_ + oy]
-        if kind[dx_ + ox][dy_ + oy] == "room" and o and o.a not in NO_CLOSET_DOOR and not o.name.startswith("closet"):
-            for x in range(x1, x2 + 1):
-                for y in range(y1, y2 + 1):
-                    kind[x][y] = None
-            closet_count += 1
-            nm = f"closet_{closet_count}"
-            room(nm, [(x1 + 1, y1 + 1, x2 - 1, y2 - 1)], o.a, floor=rng.choice((F_PLATE, F_FLOORPLATE, F_PLATE)), light="small")
-            for x in range(x1, x2 + 1):
-                for y in range(y1, y2 + 1):
-                    if kind[x][y] is None:
-                        kind[x][y] = "fill"
-            door(dx_, dy_, MAINT_DOOR if o.a in ("corr", "hub") else GENERIC_DOOR, nm)
-            return
-
-
-for y in range(5, H - 5):
-    for x in range(5, W - 5):
-        try_closet(x, y)
-
-# --- Caves: the station broke into the ice in two places.
-west_cave = worm([(53, 37), (44, 33), (34, 40), (26, 47), (23, 55)], width=(2, 4))
-west_cave |= blob(38, 36, 9, 6) | blob(27, 48, 6, 5)
+# --- Caves.
+west_cave = worm([(62, 42), (55, 40), (47, 44), (40, 49), (36, 55), (34, 62)], width=(2, 4))
+west_cave |= blob(47, 44, 7, 5) | blob(37, 53, 4, 4)
 cave(roughen(west_cave), keep_clear=1)
-east_cave = worm([(153, 76), (160, 66), (158, 52), (163, 40), (156, 28), (151, 17)], width=(2, 4))
-east_cave |= blob(160, 58, 7, 8) | blob(160, 34, 6, 7)
+east_cave = worm([(132, 22), (137, 29), (139, 41), (138, 54), (136, 66), (132, 76)], width=(2, 4))
+east_cave |= blob(139, 35, 5, 6) | blob(138, 60, 4, 5)
 cave(roughen(east_cave), keep_clear=1)
 
-# --- The surface, seen through the north windows only.
-for x in range(52, 112):
-    for y in range(142, 150):
+# --- The surface, seen through the administrator's windows only.
+for x in range(68, 96):
+    for y in range(130, 137):
         touches = any(kind[x + dx][y + dy] == "room" for dx in (-1, 0, 1) for dy in (-1, 0, 1))
         if kind[x][y] is None and not touches:
             kind[x][y] = "outside"
             turf[x][y] = F_SNOW
             area[x][y] = A["outside"]
+
 
 # ===========================================================================
 # THE DESCENT (Act 3). Reached only by the lift.
@@ -604,7 +492,6 @@ windows(204, 72, 204, 74, "w_kitchen")      # a kitchen window onto solid rock
 windows(207, 80, 208, 80, "w_kitchen")      # and one onto the schoolroom
 room("w_ward", [(218, 69, 230, 80)], "descent", fam="med")
 door(217, 74, MED_DOOR, "w_ward")
-door(231, 75, GENERIC_DOOR, "w_ward")       # opens onto rock
 room("w_school", [(205, 81, 216, 89)], "memory", floor=F_CARPET, light="warm")
 door(210, 80, GENERIC_DOOR, "w_school")
 room("w_quarters", [(218, 82, 230, 89)], "descent", floor=F_FAKEWOOD, light="small")
@@ -617,7 +504,11 @@ d_cave |= blob(186, 50, 8, 7)
 cave(roughen(d_cave), a="descent", floor=F_ICE)
 # The void: in from the schoolroom, winding north.
 door(210, 90, MAINT_DOOR, "w_school")
-void_cells = worm([(210, 91), (206, 98), (214, 104), (208, 112), (216, 118), (212, 124)], width=(3, 3), jitter=0.6)
+# Two identical stubs of void. Stub A sits behind the door; stepping onto its far row moves you, unseen, to the same
+# row of stub B, which has no door behind it. B winds on to the Hollow. There is no way back.
+VOID_A = {(x, y) for x in range(209, 212) for y in range(91, 95)}
+VOID_B = {(x, y) for x in range(195, 198) for y in range(91, 99)}
+void_cells = VOID_A | VOID_B | worm([(196, 100), (199, 103), (205, 106), (210, 113), (213, 119), (212, 124)], width=(3, 3), jitter=0.5)
 for (x, y) in void_cells:
     if kind[x][y] is None and inb(x, y):
         kind[x][y] = "void"
@@ -682,6 +573,16 @@ for x in range(1, W + 1):
 def is_wallish(x, y):
     return kind[x][y] in ("wall", "rock", "voidwall", "door", "window", None)
 
+
+# ===========================================================================
+
+# Airlocks between walls on their east and west sides face north, as in the stock maps.
+for x in range(1, W + 1):
+    for y in range(1, H + 1):
+        if kind[x][y] != "door":
+            continue
+        if kind[x - 1][y] in ("wall", "rock", "voidwall", "window") and kind[x + 1][y] in ("wall", "rock", "voidwall", "window"):
+            objs[x][y] = [(p, dict(v, dir=1)) if "door/airlock" in p else (p, v) for p, v in objs[x][y]]
 
 # ===========================================================================
 # Edge-banded floors
@@ -752,7 +653,7 @@ DENSE_HINTS = ("door/", "window", "machinery/vending", "imprint_cradle", "resona
 def free(x, y):
     if kind[x][y] not in ("room", "cave"):
         return False
-    return not any(any(h in p for h in DENSE_HINTS) for p, _ in objs[x][y])
+    return not any(any(h in p for h in DENSE_HINTS) and "machinery/light" not in p for p, _ in objs[x][y])
 
 
 def by_door(x, y):
@@ -815,31 +716,53 @@ def item(x, y, path, **v):
 DIRS = {"n": 1, "s": 2, "e": 4, "w": 8}
 
 # ===========================================================================
-# Lights: along north and south walls, spaced by room size.
+# Lights: wall lights are added until every floor tile is within reach of one, so no room has a dark middle.
 # ===========================================================================
 
-LIGHT = {"tube": "/obj/structure/machinery/light", "small": "/obj/structure/machinery/light/small",
+LIGHT = {"tube": "/obj/structure/machinery/light/imprint", "small": "/obj/structure/machinery/light/small",
          "red": "/obj/structure/machinery/light/small/red", "warm": "/obj/structure/machinery/light/small/imprint_warm"}
+LIGHT_REACH = {"tube": 5.5, "small": 3.8, "red": 4.2, "warm": 3.8}
+SIDES = (("n", (0, 1)), ("s", (0, -1)), ("e", (1, 0)), ("w", (-1, 0)))
+
+
+def light_room(r, kind_l):
+    reach2 = LIGHT_REACH[kind_l] ** 2
+    uncovered = set(r.tiles)
+    cands = []
+    for (x, y) in sorted(r.tiles):
+        if by_door(x, y):
+            continue
+        for side, (dx, dy) in SIDES:
+            if kind[x + dx][y + dy] in ("wall", "rock", "voidwall"):
+                cands.append((x, y, side))
+                break
+    placed = []
+    while uncovered and cands:
+        def gain(c):
+            return sum(1 for (tx, ty) in uncovered if (tx - c[0]) ** 2 + (ty - c[1]) ** 2 <= reach2)
+        best = max(cands, key=gain)
+        if gain(best) == 0:
+            break
+        x, y, side = best
+        put(x, y, LIGHT[kind_l], dir=DIRS[side])
+        placed.append((x, y))
+        uncovered = {(tx, ty) for (tx, ty) in uncovered if (tx - x) ** 2 + (ty - y) ** 2 > reach2}
+        cands = [c for c in cands if abs(c[0] - x) + abs(c[1] - y) > 2]
+    if uncovered and len(r.tiles) > 4 and r.a not in ("descent", "memory"):
+        warnings.append(f"room {r.name}: {len(uncovered)} tiles beyond light reach")
+
+
 for r in rooms.values():
-    kind_l = r.light
-    if r.a in ("corr",) or r.name.endswith("_corr") or r.name in ("s_corr", "eng_link"):
-        kind_l = "red"
     if r.a == "maint":
         continue
-    spacing = 7 if kind_l == "red" else 6
-    for side in ("n", "s") if (r.bbox[3] - r.bbox[1]) >= 8 else ("n",):
-        tiles = wall_side(r, side)
-        for i, (x, y) in enumerate(tiles):
-            if i % spacing == spacing // 2:
-                put(x, y, LIGHT[kind_l], dir=DIRS[side])
-    if r.bbox[2] - r.bbox[0] < 3:  # narrow vertical corridors: light the walls instead
-        for side in ("w",):
-            for i, (x, y) in enumerate(wall_side(r, side)):
-                if i % spacing == spacing // 2:
-                    put(x, y, LIGHT[kind_l], dir=DIRS[side])
+    kind_l = r.light
+    if r.a == "corr" or r.name.endswith("_corr") or r.name in ("eng_link",):
+        kind_l = "red"
+    light_room(r, kind_l)
+
 
 # ===========================================================================
-# Dressing, room by room
+# Dressing, room by room. Everything is placed by hand for what the room was for.
 # ===========================================================================
 R = rooms
 TABLE = "/obj/structure/surface/table/reinforced/prison"
@@ -847,385 +770,514 @@ WTABLE = "/obj/structure/surface/table/woodentable"
 RACK = "/obj/structure/surface/rack"
 CHAIR = "/obj/structure/bed/chair"
 OCHAIR = "/obj/structure/bed/chair/office/light"
-LOCKER = "/obj/structure/closet/secure_closet/personal"
+DCHAIR = "/obj/structure/bed/chair/office/dark"
+LOCKER = "/obj/structure/closet/imprint/personal"
 CABINET = "/obj/structure/filingcabinet"
 SERVER = "/obj/structure/prop/server_equipment/yutani_server"
 SENSOR = "/obj/structure/prop/almayer/computers/sensor_computer1"
 LAPTOP = "/obj/structure/prop/server_equipment/laptop/on"
 PLANT = "/obj/structure/flora/pottedplant"
 RADIATOR = "/obj/structure/machinery/space_heater/radiator/red"
+BED = "/obj/structure/bed"
+ROLLER = "/obj/structure/bed/roller"
+IV = "/obj/structure/machinery/iv_drip"
+BOOKCASE = "/obj/structure/bookcase"
+EMAILS = "/obj/structure/machinery/computer/emails"
+LAMP = "/obj/item/device/flashlight/lamp"
+P = "/obj/item/paper/imprint/"
+CORPSE = "/obj/effect/landmark/imprint_crew_corpse"
+BATCH = "/obj/effect/landmark/imprint_batch_corpse"
+JOE = "/obj/effect/landmark/imprint_joe"
+PAST = "/obj/effect/landmark/imprint_past"
+MEMORY = "/obj/effect/imprint_memory_trigger"
+BLOOD = "/obj/effect/decal/cleanable/blood"
+SPLAT = "/obj/effect/decal/cleanable/blood/splatter"
+DRIP = "/obj/effect/decal/cleanable/blood/drip"
+OIL = "/obj/effect/decal/cleanable/blood/oil"
+STREAK = "/obj/effect/decal/cleanable/blood/oil/streak"
+STRIPES = "/obj/effect/decal/warning_stripes"
+FLARE = "/obj/item/device/flashlight/flare"
 PAPER = "/obj/item/paper"
 
-# --- Hub
-along(hub, "w", [PLANT, "/obj/structure/machinery/vending/snack", "/obj/structure/machinery/vending/cola", None, None, PLANT], step=2)
-along(hub, "e", [PLANT, "/obj/structure/closet/firecloset", "/obj/structure/reagent_dispensers/fueltank", None, None, PLANT], step=2)
-for y in (69, 71, 85, 87):
-    for x in (75, 76, 84, 85):
-        if free(x, y):
-            put(x, y, CHAIR, dir=2 if y > 80 else 1)
-for (x, y) in ((73, 70), (75, 70), (85, 70), (87, 70), (73, 82), (75, 82), (85, 82), (87, 82)):
-    put(x, y, PLANT) if free(x, y) else None
-put(77, 69, "/obj/effect/landmark/imprint_joe")
-put(86, 84, "/obj/effect/landmark/imprint_batch_corpse")
-put(90, 81, "/obj/effect/decal/cleanable/blood/drip")
-put(89, 79, "/obj/effect/decal/cleanable/blood/drip")
-# --- Security post
-along(R["security"], "e", [RACK, LOCKER, CABINET], step=1, limit=3)
-place(88, 61, TABLE)
-item(88, 61, "/obj/item/paper/imprint_lockdown_card")
-place(89, 61, TABLE)
-item(89, 61, "/obj/item/weapon/gun/shotgun/pump/unloaded")
-place(88, 60, OCHAIR, dir=1)
-item(92, 54, "/obj/item/ammo_magazine/handful/shotgun/buckshot")
-item(92, 54, "/obj/item/ammo_magazine/revolver/small")
-put(86, 57, "/obj/effect/landmark/corpsespawner/guard")
-put(86, 56, "/obj/effect/decal/cleanable/blood/splatter")
-put(85, 58, "/obj/effect/imprint_memory_trigger", memory_id="security_office", role="security")
-put(87, 58, "/obj/effect/landmark/imprint_past", role="security")
-place(84, 54, "/obj/structure/machinery/computer/cameras")
-# --- Lab alcove (and every alcove): shared locker, terminal, two chairs, flares.
+
+def row(x1, x2, y, path, step=1, **v):
+    for x in range(x1, x2 + 1, step):
+        place(x, y, path, **v)
 
 
-def furnish_alcove(r, extra=()):
+def col(x, y1, y2, path, step=1, **v):
+    for y in range(y1, y2 + 1, step):
+        place(x, y, path, **v)
+
+
+def desk(x, y, path=TABLE, items=()):
+    """A table with things on it."""
+    if place(x, y, path):
+        for it in items:
+            if isinstance(it, tuple):
+                item(x, y, it[0], **it[1])
+            else:
+                item(x, y, it)
+
+
+def corpse(x, y, preset, name, job, note, d=2):
+    put(x, y, CORPSE, equip_path="/datum/equipment_preset/corpse/" + preset, corpse_name=name, corpse_job=job,
+        death_note=note, dir=d)
+
+
+# --- Hub: benches facing the lift, vending against the walls, the fuse panel by the lift lever.
+place(72, 78, "/obj/structure/machinery/vending/snack")
+place(72, 74, "/obj/structure/machinery/vending/cola")
+place(88, 78, "/obj/structure/machinery/vending/coffee")
+place(88, 74, "/obj/structure/machinery/vending/cigarette")
+for (x, y) in ((76, 69), (84, 69), (76, 83), (84, 83)):
+    place(x, y, PLANT)
+col(76, 75, 77, CHAIR, dir=4)
+col(84, 75, 77, CHAIR, dir=8)
+put(80, 79, "/obj/structure/machinery/imprint_lift_console")
+place(82, 79, "/obj/structure/machinery/imprint_fuse_panel")
+desk(83, 80, TABLE, [P + "lockdown_fuse_order"])
+for x in range(78, 83):
+    put(x, 73, STRIPES, dir=1)
+put(77, 70, JOE)
+put(86, 73, BATCH)
+put(87, 75, DRIP)
+put(86, 76, DRIP)
+
+# --- South corridor and security post.
+put(80, 61, JOE)
+sec = R["security"]
+desk(86, 63, TABLE, ["/obj/item/paper/imprint_lockdown_card"])
+desk(87, 63, TABLE, [P + "incident_report"])
+place(88, 63, TABLE)
+put(88, 63, "/obj/structure/machinery/computer/cameras")
+place(87, 62, OCHAIR, dir=1)
+place(83, 63, CABINET)
+place(84, 63, CABINET)
+place(90, 63, LOCKER)
+item(90, 63, "/obj/item/ammo_magazine/revolver/small")
+desk(90, 57, RACK, ["/obj/item/weapon/gun/shotgun/pump/unloaded", ("/obj/item/ammo_magazine/handful/shotgun/buckshot", {"current_rounds": 4})])
+place(83, 57, CHAIR, dir=1)
+corpse(85, 59, "guard", "Ilse Marsh", "Security Deputy",
+       "Shot once in the back, from very close. Their holster is empty, and their hand is still reaching for it.", d=4)
+put(85, 58, SPLAT)
+put(86, 60, MEMORY, memory_id="security_office", role="security")
+put(88, 60, PAST, role="security", dir=1)
+
+# --- Safe alcoves: a shared locker, a log terminal, a bunk and two chairs, a warm lamp. Signs outside.
+
+
+def furnish_alcove(nm, flare_spot):
+    r = R[nm]
     x1, y1, x2, y2 = r.bbox
-    spots = [(x1, y2), (x2, y2), (x1, y1), (x2, y1), (x1 + 1, y2), (x2 - 1, y2), (x1 + 1, y1), (x2 - 1, y1),
-             (x1, y1 + 2), (x2, y1 + 2)]
+    spots = [(x1, y2), (x2, y2), (x1, y1), (x2, y1), (x1 + 1, y2), (x2 - 1, y2), (x1 + 1, y1), (x2 - 1, y1)]
     spots = [t for t in spots if free(*t) and not by_door(*t)]
     for p, v in (("/obj/structure/closet/imprint_shared", {}), ("/obj/structure/machinery/imprint_recorder", {}),
-                 ("/obj/structure/bed", {}), (CHAIR, {"dir": 1}), (CHAIR, {"dir": 1})):
+                 (BED, {}), (CHAIR, {"dir": 1}), (CHAIR, {"dir": 1})):
         if spots:
             t = spots.pop(0)
             put(t[0], t[1], p, **v)
-    for p in extra:
-        item(x1 + 2, y1 + 2, p)
+    item(flare_spot[0], flare_spot[1], FLARE)
+    for (x, y) in r.tiles:
+        if rng.random() < 0.3:
+            put(x, y, "/obj/effect/decal/cleanable/dirt")
+    for (x, y) in {(x + dx, y + dy) for (x, y) in r.tiles for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}:
+        if kind[x][y] == "door":
+            put(x, y, "/obj/structure/imprint_safe_threshold")
 
 
-for nm in ("lab_alcove", "med_alcove", "hab_alcove", "comms_alcove", "eng_alcove"):
-    furnish_alcove(R[nm], extra=("/obj/item/device/flashlight/flare",))
-for (x, y, nm) in ((78, 56, "lab_alcove"), (72, 56, "lab_alcove"), (46, 72, "med_alcove"), (46, 66, "med_alcove"),
-                   (105, 114, "hab_alcove"), (108, 117, "hab_alcove"), (114, 74, "comms_alcove"), (114, 68, "comms_alcove"),
-                   (108, 53, "eng_alcove"), (108, 59, "eng_alcove")):
-    put(x, y, "/obj/effect/imprint_safe_threshold")
+for nm, spot in (("lab_alcove", (75, 59)), ("med_alcove", (48, 71)), ("hab_alcove", (102, 116)),
+                 ("comms_alcove", (114, 71)), ("eng_alcove", (124, 59))):
+    furnish_alcove(nm, spot)
 
-# --- Cradle hall
-hall = R["cradle_hall"]
-cradle_spots = [(71, 33), (75, 33), (79, 33), (83, 33), (71, 39), (75, 39), (79, 39)]
-for i, (x, y) in enumerate(cradle_spots):
-    put(x, y, "/obj/structure/imprint_cradle/reserve" if i == 6 else "/obj/structure/imprint_cradle")
-    put(x + 1, y, "/obj/effect/landmark/start/imprint")
-    put(x, y - 1, "/obj/effect/decal/cleanable/blood/oil/streak")
-for y in range(40, 49):
-    put(80, y, "/obj/effect/decal/cleanable/blood/oil")
-put(87, 44, "/obj/structure/imprint_resonance_array")
-for x, y in ((86, 42), (84, 40), (88, 41), (85, 38)):
-    put(x, y, "/obj/effect/decal/cleanable/blood/oil")
-put(78, 37, "/obj/effect/imprint_memory_trigger", memory_id="anyone_cradle")
-put(78, 36, "/obj/effect/imprint_memory_trigger", memory_id="anyone_cradle")
-place(90, 31, "/obj/structure/machinery/imprint_breaker/lab")
-along(hall, "w", [SERVER, SENSOR, None, TABLE], step=1, limit=4)
-item(68, 38, "/obj/item/clipboard")
-item(68, 38, "/obj/item/tool/crowbar")
-place(90, 36, "/obj/structure/machinery/iv_drip")
-put(88, 34, "/obj/effect/landmark/imprint_batch_corpse")
-# --- Observation booth
-obs = R["observation"]
-along(obs, "e", [TABLE, "/obj/structure/machinery/computer/cameras", TABLE, CABINET], limit=4)
-for (x, y) in wall_side(obs, "e")[:4]:
-    pass
-item(101, 37, "/obj/item/device/flashlight")
-put(101, 37, "/obj/effect/landmark/imprint_spare_keycard")
-item(101, 39, "/obj/item/device/flashlight")
-item(101, 39, PAPER, name="cradle schedule", info="PRINT LOT B-07. Seven cradles. Expected coherence at wake: 100. Expected coherence at day two: see B-01 to B-06.")
-place(99, 40, OCHAIR, dir=4)
-place(99, 37, OCHAIR, dir=4)
-# --- Scanning and the print store
-along(R["scanning"], "s", ["/obj/structure/machinery/medical_pod/bodyscanner", None, "/obj/structure/machinery/body_scanconsole", None], step=2, limit=4)
-place(70, 27, "/obj/structure/machinery/optable")
-place(68, 28, TABLE)
-item(68, 28, "/obj/item/stack/cable_coil")
-along(R["print_store"], "n", [RACK, RACK, None], limit=6)
-along(R["print_store"], "s", ["/obj/structure/largecrate/random", None], step=1, limit=4)
-item(81, 28, "/obj/item/stack/cable_coil")
-put(88, 23, "/obj/effect/landmark/imprint_batch_corpse")
-# --- Records
-rec = R["records"]
-along(rec, "e", [CABINET, CABINET, None], limit=6)
-along(rec, "s", ["/obj/structure/bookcase", None], step=1, limit=4)
-place(61, 39, WTABLE)
-place(62, 39, WTABLE)
-item(61, 39, PAPER, name="batch log", info="B-01: broke on day 1. B-02: broke on day 2. B-03 to B-05: broke on day 2. B-06: broke in the cradles. B-07: pending.")
-item(62, 39, "/obj/item/device/flashlight/lamp")
-place(61, 38, OCHAIR, dir=1)
-put(59, 35, "/obj/effect/decal/cleanable/blood/splatter")
-put(60, 35, "/obj/effect/landmark/corpsespawner/whitecollar")
+# --- Cradle hall: seven cradles in a horseshoe around the array, cables in the floor, consoles by the wall.
+for x in range(79, 82):
+    for y in range(39, 42):
+        turf[x][y] = F_MARKED
+put(80, 40, "/obj/structure/imprint_resonance_array")
+cradles = [(74, 39), (74, 42), (76, 44), (86, 39), (86, 42), (84, 44)]
+for (x, y) in cradles:
+    put(x, y, "/obj/structure/imprint_cradle")
+    put(x, y, "/obj/effect/landmark/start/imprint")
+put(80, 37, "/obj/structure/imprint_cradle/reserve")
+put(80, 37, "/obj/effect/landmark/start/imprint")
+for (x, y) in cradles + [(80, 37)]:
+    put(x + (1 if x < 80 else -1 if x > 80 else 0), y, STREAK)
+for (x, y) in ((80, 38), (80, 42), (79, 44), (78, 45)):
+    put(x, y, "/obj/effect/decal/cleanable/water") if False else put(x, y, OIL)
+place(75, 46, SENSOR)
+place(85, 46, SENSOR)
+place(72, 43, "/obj/structure/machinery/imprint_breaker/lab")
+desk(77, 37, TABLE, ["/obj/item/clipboard", "/obj/item/tool/crowbar"])
+place(83, 37, IV)
+put(83, 38, BATCH)
+put(80, 43, MEMORY, memory_id="anyone_cradle")
+for x in range(78, 83):
+    put(x, 51, STRIPES, dir=1)
 
-# --- Medical
-inf = R["infirmary"]
-for x in range(36, 56, 3):
-    for y in (89, 84):
-        if place(x, y, "/obj/structure/bed/roller"):
-            if free(x + 1, y):
-                put(x + 1, y, "/obj/structure/machinery/iv_drip")
-put(42, 81, "/obj/effect/imprint_memory_trigger", memory_id="medic_infirmary", role="medic")
-put(43, 81, "/obj/effect/imprint_memory_trigger", memory_id="medic_infirmary", role="medic")
-put(53, 87, "/obj/effect/landmark/imprint_past", role="medic")
-put(45, 86, "/obj/effect/landmark/corpsespawner/scrubs")
-put(46, 86, "/obj/effect/decal/cleanable/vomit")
-place(55, 81, TABLE)
-item(55, 81, "/obj/item/storage/firstaid/regular")
+# --- Observation booth: a desk under the windows' far wall, the camera console on it, chairs facing the hall.
+for y in (40, 41, 42, 43):
+    place(95, y, TABLE)
+put(95, 41, "/obj/structure/machinery/computer/cameras")
+put(95, 40, "/obj/effect/landmark/imprint_spare_keycard")
+item(95, 42, P + "print_log")
+item(95, 43, LAMP)
+place(94, 41, OCHAIR, dir=4)
+place(94, 43, OCHAIR, dir=4)
+place(90, 39, CHAIR, dir=8)
+place(90, 43, CHAIR, dir=8)
+place(95, 45, CABINET)
+place(90, 45, PLANT)
+item(92, 44, "/obj/item/device/flashlight")
+
+# --- Records office: filing along the back wall, a clerk's desk, the bookcases.
+row(65, 68, 45, CABINET)
+col(64, 38, 39, BOOKCASE)
+desk(68, 41, WTABLE, [P + "coherence_guidance", LAMP])
+desk(69, 41, WTABLE, [P + "continuity_memo"])
+place(68, 40, OCHAIR, dir=1)
+corpse(66, 40, "whitecollar", "Tomas Varga", "Records Clerk",
+       "Slumped against the filing. The tips of their fingers are worn raw, as if they wrote for days without stopping.", d=8)
+put(66, 41, SPLAT)
+
+# --- Scanning: where the monthly scans were taken.
+place(74, 33, "/obj/structure/machinery/medical_pod/bodyscanner")
+place(76, 33, "/obj/structure/machinery/body_scanconsole")
+place(77, 30, "/obj/structure/machinery/optable")
+desk(79, 33, TABLE, ["/obj/item/stack/cable_coil", P + "maintenance_log"])
+place(73, 29, CABINET)
+
+# --- Print store: the scan archive, row upon row, kept cold.
+row(82, 85, 33, SERVER)
+row(82, 85, 31, SERVER)
+col(87, 30, 33, RACK)
+item(87, 31, "/obj/item/stack/cable_coil")
+put(86, 29, BATCH)
+
+# --- Medical corridor.
+put(58, 75, ROLLER)
+for (x, y) in ((44, 76), (41, 76), (38, 75)):
+    put(x, y, DRIP)
+place(59, 77, "/obj/structure/machinery/imprint_breaker/medical")
+
+# --- Triage: a reception desk, a row of waiting chairs.
+desk(53, 82, TABLE, [P + "triage_note"])
+desk(54, 82, TABLE, ["/obj/item/imprint_stabiliser"])
 place(55, 82, TABLE)
-item(55, 82, "/obj/item/imprint_stabiliser")
-put(38, 88, "/obj/effect/landmark/imprint_batch_corpse")
-pb = R["print_bay"]
-put(22, 88, "/obj/structure/imprint_cradle/print_bay")
-put(26, 88, "/obj/structure/imprint_cradle/print_bay")
-along(pb, "w", [SERVER, SENSOR], limit=2)
-put(24, 84, "/obj/effect/landmark/imprint_joe")
-put(25, 82, "/obj/effect/decal/cleanable/blood/oil/streak")
-q = R["quarantine"]
-along(q, "n", ["/obj/structure/bed", None, None], limit=6)
-put(25, 97, "/obj/effect/decal/cleanable/blood/splatter")
-item(22, 96, PAPER, name="quarantine notice", info="DO NOT ENTER. Patient is humming. Patient has been humming for four days without breathing.")
-s = R["surgery"]
-place(38, 68, "/obj/structure/machinery/optable")
-place(37, 68, "/obj/structure/machinery/iv_drip")
-along(s, "w", [TABLE, TABLE, "/obj/structure/reagent_dispensers/fueltank"], limit=3)
-item(34, 66, "/obj/item/weapon/gun/flamer/unloaded")
-item(34, 65, "/obj/item/tool/wrench")
-item(34, 67, "/obj/item/imprint_repair_kit")
-put(39, 66, "/obj/effect/decal/cleanable/blood/splatter")
-ph = R["pharmacy"]
-along(ph, "e", [RACK, RACK, "/obj/structure/closet/secure_closet/personal"], limit=5)
-item(56, 70, "/obj/item/storage/firstaid/regular")
-place(52, 66, TABLE)
-item(52, 66, PAPER, name="crumpled note", info="If the copies come back, burn them. Bullets only put them to sleep.")
-mo = R["morgue"]
-along(mo, "n", ["/obj/structure/morgue", None], step=1, limit=6, dir=2)
-put(25, 69, "/obj/structure/imprint_broadcaster/morgue_intercom")
-for y in range(68, 74):
-    put(23, y, "/obj/effect/decal/cleanable/blood/drip")
-place(19, 67, "/obj/structure/closet/bodybag")
-place(20, 67, TABLE)
-item(20, 67, "/obj/item/storage/box/bodybags")
-cs = R["cold_store"]
-put(20, 61, "/obj/effect/landmark/imprint_original_body")
-put(24, 61, "/obj/effect/landmark/imprint_original_body")
-place(27, 63, RACK)
-item(27, 63, "/obj/item/imprint_fuse", desc="A heavy ceramic cartridge fuse, tucked behind a bundle of toe tags.")
-item(19, 59, "/obj/item/ammo_magazine/revolver/small")
-mof = R["med_office"]
-along(mof, "n", [CABINET, "/obj/structure/bookcase", None], limit=5)
-place(46, 97, WTABLE)
-item(46, 97, PAPER, name="triage note", info="Day six. Twelve beds, twelve patients. None of them will close their eyes. All of them are humming the same note.")
-item(46, 97, "/obj/item/device/flashlight/lamp")
-place(46, 96, OCHAIR, dir=1)
-place(48, 93, "/obj/structure/machinery/computer/emails")
-mn = R["med_north"]
-along(mn, "n", ["/obj/structure/machinery/cryo_cell", None, "/obj/structure/machinery/cryo_cell"], limit=3)
-put(38, 95, "/obj/effect/landmark/imprint_batch_corpse")
+put(55, 82, EMAILS)
+place(54, 83, OCHAIR, dir=2)
+col(59, 80, 82, CHAIR, dir=8)
+place(52, 84, PLANT)
+place(59, 84, CABINET)
 
-# --- Habitation
-for i in range(1, 8):
-    r = R[f"quarters_{i}"]
-    x1, y1, x2, y2 = r.bbox
-    place(x1, y1, "/obj/structure/bed")
-    item(x1, y1, "/obj/item/bedsheet")
-    place(x1 + 2, y1, "/obj/structure/bed")
-    item(x1 + 2, y1, "/obj/item/bedsheet")
-    place(x1, y2, LOCKER)
-    place(x1 + 1, y2, LOCKER)
-    place(x1 + 5, y2, WTABLE)
-    item(x1 + 5, y2, "/obj/item/device/flashlight/lamp")
-    place(x1 + 5, y2 - 1, CHAIR, dir=1)
-    place(x2 - 1, y1, RADIATOR)
-    scatter(r, "/obj/effect/decal/cleanable/dirt", 0.08)
-item(70, 103, "/obj/item/clothing/suit/storage/hazardvest")
-item(72, 109, "/obj/item/ammo_magazine/revolver/small")
-put(70, 121, "/obj/effect/landmark/imprint_past", role="geologist")
-put(72, 127, "/obj/effect/landmark/imprint_past", role="tech")
-put(70, 115, "/obj/effect/decal/cleanable/blood/splatter")
-put(71, 115, "/obj/effect/landmark/imprint_batch_corpse")
-fam = R["family"]
-place(55, 128, "/obj/structure/bed")
-place(57, 128, "/obj/structure/bed")
-place(60, 128, "/obj/structure/bed")
-item(56, 121, "/obj/item/toy/plush/farwa")
-item(59, 123, "/obj/item/toy/beach_ball")
-item(61, 119, PAPER, name="drawing", info="A crayon drawing: a house, a sun, and under the ground, a big black circle with a smile. Labelled: THE HUM IS MY FRIEND.")
-item(57, 125, PAPER, name="drawing", info="Seven stick figures holding hands. All of them are coloured in white.")
-item(58, 125, "/obj/item/toy/crayon/red")
-item(62, 126, "/obj/item/photo", name="photo", desc="A family of three in front of the hub's potted plant. Someone has scratched out the faces of the two adults.")
-place(54, 119, WTABLE)
-bath = R["bathroom"]
-along(bath, "w", ["/obj/structure/toilet", None], limit=3, dir=4)
-along(bath, "n", ["/obj/structure/sink", None], limit=4, dir=1)
-along(bath, "e", ["/obj/structure/machinery/shower", None], limit=3, dir=8)
-put(58, 104, "/obj/effect/decal/cleanable/blood/splatter")
-lau = R["laundry"]
-along(lau, "n", ["/obj/structure/machinery/washing_machine", None], limit=4)
-item(60, 112, "/obj/item/clothing/head/hardhat")
-mess = R["mess"]
-for x in range(86, 99, 4):
-    for y in (104, 108, 111):
-        if place(x, y, TABLE) and place(x + 1, y, TABLE):
-            place(x, y - 1, CHAIR, dir=1)
-            place(x + 1, y + 1, CHAIR, dir=2)
-            item(x, y, "/obj/item/trash/plate")
-along(mess, "e", ["/obj/structure/machinery/vending/coffee", "/obj/structure/machinery/vending/cola", "/obj/structure/machinery/vending/snack"], limit=3)
-put(90, 106, "/obj/effect/landmark/imprint_joe")
-kit = R["kitchen"]
-along(kit, "e", ["/obj/structure/machinery/microwave", TABLE, "/obj/structure/machinery/vending/dinnerware", TABLE, "/obj/structure/kitchenspike"], limit=5)
-along(kit, "n", [TABLE, TABLE, "/obj/structure/sink"], limit=5, dir=1)
-item(112, 105, "/obj/item/tool/kitchen/knife")
-put(106, 106, "/obj/effect/decal/cleanable/blood/drip")
-hs = R["hab_stores"]
-along(hs, "n", [RACK, "/obj/structure/largecrate/random", RACK, "/obj/structure/reagent_dispensers/fueltank"], limit=6)
-item(89, 120, "/obj/item/stack/cable_coil")
-item(91, 120, "/obj/item/weapon/twohanded/fireaxe")
-put(95, 117, "/obj/effect/imprint_memory_trigger", memory_id="quartermaster_stores", role="quartermaster")
-put(97, 117, "/obj/effect/landmark/imprint_past", role="quartermaster")
-item(90, 116, "/obj/item/ammo_magazine/handful/shotgun/buckshot", current_rounds=2)
-hc = R["hab_closet"]
-along(hc, "n", [RACK, "/obj/structure/janitorialcart", None], limit=3)
-item(83, 115, "/obj/item/tool/mop")
-recr = R["rec"]
-along(recr, "n", ["/obj/structure/bookcase", PLANT, "/obj/structure/bookcase"], step=2, limit=5)
-for x in (87, 92, 96):
-    place(x, 125, WTABLE)
-    place(x - 1, 125, CHAIR, dir=4)
-    place(x + 1, 125, CHAIR, dir=8)
-item(92, 125, "/obj/item/toy/deck")
-ao = R["admin_office"]
-along(ao, "w", [CABINET, CABINET, "/obj/structure/bookcase"], limit=3)
-place(90, 139, WTABLE)
-place(91, 139, WTABLE)
-place(92, 139, WTABLE)
-item(90, 139, PAPER, name="drilling order", info="FROM: Seegson Resource Division\nTO: Administrator, Kessler Deep\n\nContinue drilling. The cavity is the asset. Signed, and countersigned in a different pen by the administrator.")
-item(91, 139, "/obj/item/device/flashlight/lamp/green")
-place(91, 140, OCHAIR, dir=2)
-place(94, 136, "/obj/structure/machinery/computer/emails")
-aq = R["admin_quarters"]
-place(102, 142, WTABLE)
-item(102, 142, "/obj/item/imprint_fuse")
-place(103, 142, WTABLE)
-put(103, 142, "/obj/structure/imprint_broadcaster/habitation_tape")
-item(101, 142, "/obj/item/storage/photo_album")
-place(98, 143, "/obj/structure/bed")
-item(98, 143, "/obj/item/bedsheet")
-place(99, 143, "/obj/structure/bed")
-item(99, 143, "/obj/item/bedsheet")
-place(108, 142, "/obj/structure/bookcase")
-place(108, 141, RADIATOR)
-put(102, 138, "/obj/effect/landmark/corpsespawner/whitecollar")
-put(102, 139, "/obj/effect/decal/cleanable/blood/splatter")
-put(103, 138, "/obj/effect/decal/cleanable/blood")
-for x, y in ((99, 138), (98, 139), (100, 137)):
+# --- Infirmary: beds along both walls, a cart in the middle, the nurse who stayed.
+for (x, y) in ((41, 86), (48, 86), (50, 86)):
+    place(x, y, ROLLER)
+for (x, y) in ((41, 79), (43, 79), (50, 79)):
+    place(x, y, ROLLER)
+for (x, y) in ((42, 86), (49, 85), (42, 80)):
+    place(x, y, IV)
+desk(45, 82, TABLE, ["/obj/item/storage/firstaid/regular"])
+place(46, 82, TABLE)
+corpse(43, 83, "doctor", "Ada Okafor", "Nurse",
+       "Their eyes are open. So is their mouth, as if they died partway through a note.", d=4)
+put(44, 83, "/obj/effect/decal/cleanable/vomit")
+put(49, 82, BATCH)
+put(45, 84, MEMORY, memory_id="medic_infirmary", role="medic")
+put(47, 84, PAST, role="medic", dir=2)
+
+# --- Print bay: the B-06 cradles.
+put(42, 92, "/obj/structure/imprint_cradle/print_bay")
+put(46, 92, "/obj/structure/imprint_cradle/print_bay")
+col(40, 89, 90, SERVER)
+place(48, 92, SENSOR)
+put(44, 89, JOE)
+put(44, 91, STREAK)
+
+# --- Quarantine: one bed, one chair facing the wall, the notice on the floor by the door.
+place(53, 92, BED)
+place(57, 88, CHAIR, dir=4)
+put(54, 91, SPLAT)
+item(55, 86, P + "quarantine_notice")
+
+# --- Surgery: the table, the trays, the flamer that nobody wants to use.
+place(55, 70, "/obj/structure/machinery/optable")
+place(56, 70, IV)
+put(55, 69, BLOOD)
+desk(52, 72, TABLE, ["/obj/item/weapon/gun/flamer/unloaded", "/obj/item/ammo_magazine/flamer_tank"])
+desk(52, 71, TABLE, ["/obj/item/tool/wrench"])
+desk(52, 70, TABLE, ["/obj/item/imprint_repair_kit", P + "burn_note"])
+place(58, 73, "/obj/structure/sink", dir=4)
+
+# --- Pharmacy: almost bare shelves.
+place(40, 72, "/obj/structure/closet/imprint/medical")
+item(40, 72, "/obj/item/imprint_stabiliser")
+item(40, 72, "/obj/item/storage/firstaid/regular")
+place(40, 70, "/obj/structure/closet/imprint/medical")
+place(40, 68, "/obj/structure/closet/imprint/medical")
+item(40, 68, "/obj/item/stack/cable_coil")
+desk(44, 68, RACK, ["/obj/item/tool/weldingtool"])
+
+# --- Morgue: the trays along the west wall, an autopsy table, the examiner's desk, the intercom still talking.
+for y in (73, 75, 77, 79):
+    place(31, y, "/obj/structure/morgue", dir=4)
+place(35, 76, "/obj/structure/machinery/optable")
+desk(35, 79, TABLE, ["/obj/item/storage/box/bodybags"])
+desk(37, 73, WTABLE, [P + "morgue_tags", LAMP])
+place(37, 74, CHAIR, dir=2)
+put(38, 79, "/obj/structure/imprint_broadcaster/morgue_intercom")
+place(34, 73, "/obj/structure/closet/bodybag")
+for (x, y) in ((38, 76), (37, 76), (36, 75), (35, 74), (34, 73), (34, 72)):
+    put(x, y, DRIP)
+
+# --- Cold store: the two shot crew on gurneys; the fuse behind the tags.
+for x in (33, 36):
+    place(x, 67, ROLLER)
+    put(x, 67, "/obj/effect/landmark/imprint_original_body")
+desk(38, 65, RACK, [("/obj/item/imprint_fuse", {"desc": "A heavy ceramic cartridge fuse stencilled BORE LIFT - MAIN, tucked behind a bundle of toe tags."})])
+item(31, 64, "/obj/item/ammo_magazine/revolver/small")
+
+# --- Habitation corridor: a dead worker in the lab-medical shaft, a screwdriver by the stores.
+corpse(55, 59, "bluecollar", "Ben Ashe", "Maintenance Crawler",
+       "Curled up in the shaft with both hands pressed over their ears. Their knuckles are white even now.", d=8)
+item(103, 111, "/obj/item/tool/screwdriver")
+
+# --- Bathroom: stalls on one wall, sinks on another, showers on a third.
+for y in (95, 97, 99):
+    place(69, y, "/obj/structure/toilet", dir=4)
+for x in (71, 73, 75):
+    place(x, 100, "/obj/structure/sink", dir=1)
+for x in (72, 74, 76):
+    place(x, 94, "/obj/structure/machinery/shower", dir=1)
+put(73, 97, SPLAT)
+
+# --- Mess: tables for two in rows, vending against the back wall.
+for (x, y) in ((85, 99), (89, 99), (85, 96), (89, 96)):
+    if place(x, y, TABLE) and place(x + 1, y, TABLE):
+        for cx in (x, x + 1):
+            place(cx, y + 1, CHAIR, dir=2)
+            if rng.random() < 0.7:
+                place(cx, y - 1, CHAIR, dir=1)
+        item(x, y, "/obj/item/trash/plate")
+place(84, 101, "/obj/structure/machinery/vending/coffee")
+place(92, 101, "/obj/structure/machinery/vending/cola")
+place(93, 101, "/obj/structure/machinery/vending/snack")
+put(88, 94, JOE)
+
+# --- Kitchen: counters along the east wall, the cold store door, a knife left out.
+col(101, 95, 100, TABLE)
+item(101, 99, "/obj/item/tool/kitchen/knife")
+put(101, 96, "/obj/structure/machinery/microwave")
+place(96, 101, "/obj/structure/machinery/vending/dinnerware")
+place(98, 101, "/obj/structure/sink", dir=1)
+place(96, 94, "/obj/structure/kitchenspike")
+put(98, 97, DRIP)
+
+# --- Family suite: a double bed, a child's bed, a table for three, the drawings.
+place(64, 108, BED)
+item(64, 108, "/obj/item/bedsheet")
+place(65, 108, BED)
+item(65, 108, "/obj/item/bedsheet")
+place(76, 108, BED)
+item(76, 108, "/obj/item/bedsheet/blue")
+place(67, 108, "/obj/structure/closet/imprint/cabinet")
+desk(70, 104, WTABLE, [("/obj/item/paper", {"name": "drawing", "info": "A crayon drawing: a house, a sun, and under the ground a big black circle with a smile. Labelled: THE HUM IS MY FRIEND."})])
+desk(71, 104, WTABLE, [P + "family_letter", "/obj/item/toy/crayon/red"])
+place(70, 103, "/obj/structure/bed/chair/wood/normal", dir=1)
+place(71, 103, "/obj/structure/bed/chair/wood/normal", dir=1)
+place(72, 104, "/obj/structure/bed/chair/wood/normal", dir=8)
+item(75, 105, "/obj/item/toy/plush/farwa")
+item(74, 102, ("/obj/item/paper"), name="drawing", info="Seven stick figures holding hands. Every one of them is coloured in white.")
+item(64, 102, "/obj/item/photo", name="photo", desc="A family of three in front of the atrium's potted plant. Someone has scratched out the faces of the two adults.")
+
+# --- Rec room: bookcases, card tables.
+for x in (84, 86, 92, 94):
+    place(x, 108, BOOKCASE)
+for x in (86, 92):
+    if place(x, 105, WTABLE):
+        place(x - 1, 105, CHAIR, dir=4)
+        place(x + 1, 105, CHAIR, dir=8)
+item(86, 105, "/obj/item/toy/deck")
+place(95, 103, PLANT)
+place(83, 103, PLANT)
+
+# --- Habitation stores: racks, a fire axe, the quartermaster's count.
+for x in (98, 102, 104):
+    place(x, 108, RACK)
+item(98, 108, "/obj/item/weapon/twohanded/fireaxe")
+item(104, 108, "/obj/item/stack/cable_coil")
+item(102, 108, ("/obj/item/ammo_magazine/handful/shotgun/buckshot"), current_rounds=2)
+place(104, 103, "/obj/structure/closet/crate/imprint_flares")
+place(104, 104, "/obj/structure/closet/crate/imprint_junk")
+place(97, 103, "/obj/structure/closet/crate/imprint_junk")
+put(100, 105, MEMORY, memory_id="quartermaster_stores", role="quartermaster")
+put(102, 105, PAST, role="quartermaster", dir=1)
+
+# --- Quarters: a bunk, a locker, a desk with a lamp, a radiator.
+for i, x1 in enumerate((64, 71, 83, 90)):
+    place(x1, 119, BED)
+    item(x1, 119, "/obj/item/bedsheet")
+    place(x1 + 5, 119, LOCKER)
+    desk(x1 + 5, 116, WTABLE, [LAMP])
+    place(x1 + 4, 116, CHAIR, dir=4)
+    place(x1 + 5, 114, RADIATOR)
+item(76, 119, "/obj/item/ammo_magazine/revolver/small")
+put(72, 116, BATCH)
+put(84, 116, PAST, role="geologist", dir=2)
+put(91, 116, PAST, role="tech", dir=2)
+
+# --- Administrator's office: the desk facing the door, the filing, the window onto the storm.
+desk(74, 126, WTABLE, [P + "drilling_order", "/obj/item/device/flashlight/lamp/green"])
+place(75, 126, WTABLE)
+place(74, 127, OCHAIR, dir=2)
+col(72, 122, 124, CABINET)
+place(72, 128, BOOKCASE)
+place(77, 128, EMAILS)
+place(77, 122, PLANT)
+
+# --- Administrator's quarters: the bed, the desk with the tape deck, the fuse, the blood.
+place(90, 129, BED)
+item(90, 129, "/obj/item/bedsheet/captain")
+place(91, 129, BED)
+desk(86, 129, WTABLE, ["/obj/item/imprint_fuse", "/obj/item/storage/photo_album"])
+place(87, 129, WTABLE)
+put(87, 129, "/obj/structure/imprint_broadcaster/habitation_tape")
+desk(88, 129, WTABLE, [P + "admin_note"])
+place(86, 128, CHAIR, dir=1)
+place(91, 122, RADIATOR)
+place(91, 125, BOOKCASE)
+put(86, 124, SPLAT)
+for (x, y) in ((85, 125), (84, 124), (86, 123)):
     put(x, y, "/obj/effect/decal/ammo_casing")
-put(104, 139, "/obj/effect/imprint_memory_trigger", memory_id="admin_quarters", role="administrator")
-put(104, 140, "/obj/effect/imprint_memory_trigger", memory_id="admin_quarters", role="administrator")
-put(106, 140, "/obj/effect/landmark/imprint_past", role="administrator")
-item(100, 141, "/obj/item/ammo_magazine/revolver/small")
+put(87, 125, MEMORY, memory_id="admin_quarters", role="administrator")
+put(89, 126, PAST, role="administrator", dir=8)
 
-# --- Comms
-bc = R["broadcast"]
-along(bc, "n", [SERVER, SERVER, SENSOR, LAPTOP, None], limit=8)
-place(113, 86, TABLE)
-item(113, 86, "/obj/item/imprint_fuse")
-place(114, 86, TABLE)
-put(114, 86, "/obj/structure/imprint_broadcaster/comms_desk")
-place(115, 86, "/obj/structure/machinery/computer/communications")
-place(114, 85, OCHAIR, dir=1)
-put(110, 84, "/obj/effect/imprint_memory_trigger", memory_id="comms_desk", role="comms")
-put(111, 84, "/obj/effect/imprint_memory_trigger", memory_id="comms_desk", role="comms")
-put(118, 83, "/obj/effect/landmark/imprint_past", role="comms")
-put(120, 81, "/obj/effect/landmark/imprint_batch_corpse")
-place(122, 88, TABLE)
-item(122, 88, "/obj/item/device/radio/imprint")
-tr = R["transmitter"]
-put(137, 89, "/obj/structure/machinery/imprint_comms_array")
-along(tr, "e", [SERVER, SERVER, None], limit=6)
-along(tr, "w", [SERVER, None], limit=3)
-item(135, 87, PAPER, name="transmitter checklist", info="1. Lift handset. 2. Speak. 3. The array does the rest.\n\nSomeone has added in pencil: 4. It goes with you.")
-place(137, 87, CHAIR, dir=1)
-sv = R["server"]
-for x in range(130, 146, 3):
-    for y in (62, 64, 69, 71):
-        place(x, y, SERVER)
-put(140, 67, "/obj/effect/landmark/imprint_joe")
-item(129, 61, "/obj/item/tool/weldingtool")
-item(129, 67, "/obj/item/stack/cable_coil")
-op = R["operator"]
-place(118, 72, "/obj/structure/bed")
-item(118, 72, "/obj/item/bedsheet")
-place(122, 72, LOCKER)
-item(122, 72, "/obj/item/weapon/gun/shotgun/pump/unloaded")
-place(122, 66, WTABLE)
-item(122, 66, PAPER, name="operator's notes", info="147.3. Every night it is louder. Tonight it said my name back to me in my own voice.")
-place(118, 63, RADIATOR)
-put(120, 68, "/obj/effect/decal/cleanable/blood")
-cst = R["comms_store"]
-along(cst, "w", [RACK, RACK, "/obj/structure/largecrate/random"], limit=4)
-item(106, 64, "/obj/item/ammo_magazine/flamer_tank")
-item(106, 66, "/obj/item/tool/crowbar")
-put(147, 76, "/obj/structure/prop/ice_colony/ground_wire")
+# --- Comms corridor.
+place(103, 75, "/obj/structure/machinery/imprint_breaker/comms")
 
-# --- Engineering
-gen = R["generator"]
-for x, y in ((108, 44), (112, 44), (108, 39), (112, 39)):
-    place(x, y, "/obj/structure/prop/almayer/computers/sensor_computer1")
-place(117, 47, "/obj/structure/machinery/imprint_breaker/habitation")
-place(116, 47, "/obj/structure/machinery/imprint_breaker/engineering")
-along(gen, "s", ["/obj/structure/reagent_dispensers/fueltank", None, "/obj/structure/reagent_dispensers/watertank"], limit=3)
-put(114, 41, "/obj/effect/decal/cleanable/blood/oil")
-put(110, 37, "/obj/effect/decal/cleanable/blood/oil/streak")
-ws = R["workshop"]
-along(ws, "n", [TABLE, TABLE, RACK, None], limit=10)
-item(125, 48, "/obj/item/tool/weldingtool")
-item(126, 48, "/obj/item/stack/cable_coil")
-item(127, 48, "/obj/item/tool/wrench")
-item(129, 48, "/obj/item/tool/screwdriver")
-item(130, 48, "/obj/item/tool/wirecutters")
-place(132, 42, TABLE)
-place(133, 42, TABLE)
-item(132, 42, "/obj/item/storage/toolbox/mechanical")
-put(136, 41, "/obj/effect/landmark/corpsespawner/bluecollar")
-put(137, 41, "/obj/effect/decal/cleanable/blood")
-put(127, 85, "/obj/effect/imprint_memory_trigger", memory_id="tech_shaft", role="tech")
-est = R["eng_stores"]
-along(est, "w", [RACK, "/obj/structure/largecrate/random", RACK, "/obj/structure/largecrate/supply/supplies/water"], limit=8)
-along(est, "s", [RACK, None], limit=5)
-item(105, 20, "/obj/item/stack/cable_coil")
-item(105, 23, "/obj/item/tool/weldingtool")
-item(107, 18, "/obj/item/ammo_magazine/revolver/small")
-item(109, 18, "/obj/item/device/flashlight/flare")
-put(112, 25, "/obj/effect/landmark/imprint_joe")
-cl = R["core_lab"]
-along(cl, "s", [TABLE, TABLE, None, "/obj/structure/machinery/computer/emails"], limit=6)
-item(125, 26, "/obj/item/imprint_core_sample")
-item(126, 26, PAPER, name="core log", info="Core 114: ice. Core 115: ice. Core 116: the drill head came back warm, and the sample was humming.")
-put(132, 31, "/obj/effect/imprint_memory_trigger", memory_id="geologist_bore", role="geologist")
-put(133, 31, "/obj/effect/imprint_memory_trigger", memory_id="geologist_bore", role="geologist")
-bh = R["bore_head"]
-for x in range(128, 146, 4):
-    put(x, 15, "/obj/structure/prop/ice_colony/ground_wire")
-place(127, 22, "/obj/structure/ore_box")
-place(144, 22, "/obj/structure/ore_box")
-item(130, 12, "/obj/item/tool/pickaxe")
-for x in range(133, 140):
-    put(x, 18, "/obj/effect/decal/warning_stripes", dir=1)
-put(141, 13, "/obj/effect/landmark/imprint_batch_corpse")
+# --- Broadcast room: the desk with the reel recorder and the fuse; the racks of receivers.
+desk(104, 85, TABLE, ["/obj/item/imprint_fuse"])
+place(105, 85, TABLE)
+put(105, 85, "/obj/structure/imprint_broadcaster/comms_desk")
+place(106, 85, TABLE)
+put(106, 85, "/obj/structure/machinery/computer/communications")
+place(105, 84, OCHAIR, dir=1)
+col(100, 80, 84, SERVER)
+col(110, 80, 83, SENSOR)
+desk(109, 80, TABLE, ["/obj/item/device/radio/imprint"])
+put(102, 82, BATCH)
+put(105, 82, MEMORY, memory_id="comms_desk", role="comms")
+put(107, 83, PAST, role="comms", dir=1)
 
-# --- Corridors: grime, a dead worker in the shaft, a few clues.
-put(54, 60, "/obj/effect/landmark/corpsespawner/bluecollar")
-put(55, 60, "/obj/effect/decal/cleanable/blood")
-item(116, 105, "/obj/item/tool/screwdriver")
-item(61, 58, "/obj/item/stack/cable_coil")
-put(80, 55, "/obj/effect/landmark/imprint_joe")
-put(57, 76, "/obj/structure/sign/safety/medical") if False else None
+# --- Operator's quarters: the bunk they slept in by the end, the notes.
+place(112, 84, BED)
+item(112, 84, "/obj/item/bedsheet")
+place(117, 84, LOCKER)
+item(117, 84, "/obj/item/weapon/gun/shotgun/pump/unloaded")
+desk(116, 80, WTABLE, [P + "operator_notes", LAMP])
+place(115, 80, CHAIR, dir=4)
+place(112, 80, RADIATOR)
+put(114, 81, BLOOD)
 
-# --- Caves: rocks, ice, a lost worker's light.
-for (x, y) in [(t[0], t[1]) for t in sorted(west_cave)]:
-    pass
+# --- Transmitter room: the long-range array, its checklist, the racks.
+put(123, 86, "/obj/structure/machinery/imprint_comms_array")
+desk(121, 86, TABLE, [P + "transmitter_checklist"])
+place(123, 85, CHAIR, dir=1)
+col(127, 81, 85, SERVER)
+col(119, 82, 84, SERVER)
+
+# --- Server room: two aisles of racks, a welder someone left behind.
+for y in (72, 69):
+    row(101, 104, y, SERVER)
+    row(106, 109, y, SERVER)
+put(105, 70, JOE)
+item(100, 67, "/obj/item/tool/weldingtool")
+item(110, 67, "/obj/item/stack/cable_coil")
+
+# --- Comms storage.
+place(120, 73, RACK)
+item(120, 73, "/obj/item/tool/crowbar")
+place(125, 73, RACK)
+place(120, 68, "/obj/structure/closet/crate/imprint_junk")
+place(121, 68, "/obj/structure/closet/crate/imprint_junk")
+place(125, 68, "/obj/structure/closet/imprint/emergency")
+
+# --- Generator room: transformers, the breakers and their labels, the one fuel tank on the station.
+for x in (108, 110, 112, 114):
+    place(x, 61, "/obj/structure/prop/power_transformer")
+place(108, 64, "/obj/structure/machinery/imprint_breaker/habitation")
+place(110, 64, "/obj/structure/machinery/imprint_breaker/engineering")
+desk(112, 64, TABLE, [P + "breaker_labels"])
+place(116, 58, "/obj/structure/reagent_dispensers/fueltank")
+place(116, 60, "/obj/structure/reagent_dispensers/watertank")
+put(111, 59, OIL)
+put(113, 58, STREAK)
+
+# --- Engineering stores: racks, empty tool closets, a little of everything.
+for x in (107, 109, 111, 113):
+    place(x, 51, RACK)
+item(107, 51, "/obj/item/stack/cable_coil")
+item(109, 51, "/obj/item/tool/weldingtool")
+item(111, 51, "/obj/item/ammo_magazine/revolver/small")
+place(106, 50, "/obj/structure/closet/imprint/tool")
+place(106, 48, "/obj/structure/closet/imprint/tool")
+place(106, 45, "/obj/structure/closet/crate/imprint_flares")
+place(108, 44, "/obj/structure/closet/crate/imprint_junk")
+place(109, 44, "/obj/structure/closet/crate/imprint_junk")
+put(112, 47, JOE)
+
+# --- Mining store: picks, hardhats, ore boxes.
+for x in (107, 109, 111):
+    place(x, 41, RACK)
+item(107, 41, "/obj/item/tool/pickaxe")
+item(109, 41, "/obj/item/clothing/head/hardhat")
+item(111, 41, "/obj/item/tool/shovel")
+for x in (107, 110, 113):
+    place(x, 33, "/obj/structure/ore_box")
+place(116, 34, "/obj/structure/closet/imprint/emergency")
+
+# --- Workshop: workbenches along the back wall.
+for x in range(123, 128):
+    place(x, 51, TABLE)
+item(123, 51, "/obj/item/tool/wrench")
+item(124, 51, "/obj/item/tool/screwdriver")
+item(125, 51, "/obj/item/tool/wirecutters")
+item(126, 51, "/obj/item/stack/cable_coil")
+place(130, 51, "/obj/structure/closet/imprint/tool")
+place(130, 46, RACK)
+corpse(126, 47, "bluecollar", "Mateo Ruiz", "Rigger",
+       "Their ears are stuffed with cotton wool. There is dried blood under it.", d=2)
+put(127, 47, BLOOD)
+
+# --- Core lab: the bench of samples, the log.
+for y in range(36, 42):
+    place(130, y, TABLE)
+item(130, 36, "/obj/item/imprint_core_sample")
+item(130, 37, P + "core_log")
+put(130, 39, EMAILS)
+place(129, 37, OCHAIR, dir=4)
+place(122, 42, CABINET)
+place(123, 42, CABINET)
+put(126, 39, MEMORY, memory_id="geologist_bore", role="geologist")
+
+# --- Bore head: the drill over the shaft, cables across the floor, the ore boxes.
+for x in range(116, 123):
+    for y in range(21, 25):
+        turf[x][y] = F_MARKED
+place(118, 22, "/obj/structure/prop/dam/drill")
+for x in range(110, 128, 4):
+    put(x, 26, "/obj/structure/prop/ice_colony/ground_wire")
+place(108, 20, "/obj/structure/ore_box")
+place(128, 26, "/obj/structure/ore_box")
+item(112, 19, "/obj/item/tool/pickaxe")
+for x in range(116, 123):
+    put(x, 25, STRIPES, dir=1)
+put(127, 20, BATCH)
+
+# --- Shafts: the tech's memory where the tapping started.
+put(121, 63, MEMORY, memory_id="tech_shaft", role="tech")
+
+# --- Caves: lightsticks, drips, the earlier batches who wandered off, a lost worker's light.
 
 
 def dress_cave(a):
@@ -1236,23 +1288,42 @@ def dress_cave(a):
                 if r_ < 0.015:
                     put(x, y, "/obj/item/lightstick/red/planted" if a == "caves" else "/obj/item/lightstick/planted")
                 elif r_ < 0.03:
-                    put(x, y, "/obj/effect/decal/cleanable/blood/drip")
+                    put(x, y, DRIP)
+
+
+def cave_spot(near, a="caves"):
+    cells = [(x, y) for x in range(near[0] - 6, near[0] + 7) for y in range(near[1] - 6, near[1] + 7)
+             if inb(x, y) and kind[x][y] == "cave" and area[x][y] == A[a] and not objs[x][y]]
+    cells.sort(key=lambda t: (t[0] - near[0]) ** 2 + (t[1] - near[1]) ** 2)
+    return cells[0] if cells else None
 
 
 dress_cave("caves")
-put(38, 36, "/obj/effect/landmark/imprint_batch_corpse")
-put(160, 58, "/obj/effect/landmark/imprint_batch_corpse")
-put(161, 34, "/obj/effect/landmark/imprint_joe")
-put(36, 38, "/obj/item/device/flashlight")
+for near, path in (((47, 44), BATCH), ((38, 53), "/obj/item/device/flashlight"), ((139, 35), BATCH),
+                   ((138, 58), JOE), ((44, 45), "/obj/item/ammo_magazine/revolver/small")):
+    spot = cave_spot(near)
+    if spot:
+        put(spot[0], spot[1], path)
+    else:
+        warnings.append(f"no cave floor near {near} for {path}")
+
 
 # --- Descent
 ld = R["landing"]
+# The lift car, at the bottom of its cable, its lever locked.
+for x in range(185, 190):
+    for y in range(24, 29):
+        turf[x][y] = F_GRID
+for x in range(185, 190):
+    put(x, 29, STRIPES, dir=1)
 put(187, 26, "/obj/effect/landmark/imprint_lift_arrival")
+put(187, 30, "/obj/structure/machinery/imprint_lift_console/arrived")
 along(ld, "s", ["/obj/structure/ore_box", None, None], limit=3)
-put(183, 29, "/obj/effect/landmark/corpsespawner/bluecollar")
+corpse(182, 29, "bluecollar", "Pia Lund", "Driller",
+       "Sitting against the lift car with a pair of bolt cutters in their lap. They cut the cable. They stayed.", d=4)
 item(190, 30, "/obj/item/tool/pickaxe")
 item(185, 22, "/obj/item/clothing/head/hardhat")
-put(187, 30, "/obj/effect/imprint_memory_trigger", memory_id="anyone_bore")
+put(187, 31, "/obj/effect/imprint_memory_trigger", memory_id="anyone_bore")
 for x in (182, 192):
     for y in (22, 30):
         put(x, y, "/obj/item/lightstick/planted")
@@ -1276,11 +1347,8 @@ CANDLE = "/obj/item/tool/candle"
 
 # The corridor that loops: the first two times an imprint walks east past x=206, they are back at the start.
 wc = R["w_hab_corr"]
-for y in (64, 65, 66):
-    put(206, y, "/obj/effect/imprint_geometry_loop", loop_id="w_hab_corr", loops=2)
-put(202, 65, "/obj/effect/landmark/imprint_loop_target", loop_id="w_hab_corr")
-item(204, 64, PAPER, name="note", info="If you are reading this for the third time, keep walking. Do not turn round. It is not further than it looks.")
 item(205, 66, "/obj/item/clothing/head/hardhat")
+item(203, 64, "/obj/item/device/flashlight")
 place(221, 66, "/obj/structure/bed")
 item(221, 66, "/obj/item/bedsheet")
 place(229, 64, PLANT)
@@ -1303,8 +1371,7 @@ for (x, y) in ((221, 52), (224, 52), (227, 52), (230, 52), (221, 59), (224, 59),
     place(x, y, "/obj/structure/imprint_cradle/batch8")
 along(wcr, "e", [SENSOR, SERVER, None], limit=4, dir=8)
 place(229, 57, TABLE)
-item(229, 57, PAPER, name="print schedule",
-     info="PRINT LOT B-08<br>Templates captured: 7 of 7 (captured this morning, from B-07)<br>Status: WAITING<br><br>Print begins when B-07 is no longer coherent.")
+item(229, 57, P + "print_schedule_b08")
 place(230, 57, OCHAIR, dir=8)
 for (x, y) in ((224, 55), (225, 55)):
     place(x, y, TABLE)
@@ -1364,7 +1431,7 @@ for x in (206, 208, 213, 215):
             place(x, y - 1, WOOD_CHAIR, dir=1)
         item(x, y, PAPER, name="drawing", info=DRAWING)
 place(212, 88, WTABLE)
-item(212, 88, PAPER, name="lesson", info="Today we will learn about the Hum. The Hum is very old. The Hum is lonely. The Hum would like to come up and see us.")
+item(212, 88, P + "lesson")
 item(212, 88, "/obj/item/tool/pen")
 variant(wsch, "school")
 
@@ -1390,19 +1457,20 @@ for y in range(96, 102):
 for y in (96, 101):
     item(233, y, CANDLE)
 item(233, 98, "/obj/item/storage/bible")
-item(233, 99, PAPER, name="the names",
-     info="The names of the ones who went down, kept here so somebody remembers them.<br><br>The administrator. The medic. The technician. "
-          "The security officer. The comms officer. The geologist. And the quartermaster, who went first, and is still waiting for the rest of us.")
+item(233, 99, P + "the_names")
 for (x, y) in ((224, 92), (230, 92), (224, 105), (230, 105)):
     item(x, y, CANDLE)
 put(232, 99, "/obj/effect/landmark/imprint_batch_corpse")
 variant(wch, "chapel")
 
-put(212, 116, "/obj/structure/bed/chair", dir=2)
-put(212, 116, "/obj/effect/landmark/imprint_quartermaster_spot")
-for (x, y) in ((210, 92), (211, 92), (209, 92)):
-    if kind[x][y] == "void":
-        put(x, y, "/obj/effect/imprint_scene_trigger")
+for (x, y) in sorted(VOID_A):
+    if y == 93:
+        put(x, y, "/obj/effect/imprint_void_crossing", offset_x=-14)
+for x in range(195, 198):
+    put(x, 95, "/obj/effect/imprint_scene_trigger")
+qm = min((c for c in void_cells if kind[c[0]][c[1]] == "void" and c[1] >= 108),
+         key=lambda c: (c[0] - 210) ** 2 + (c[1] - 113) ** 2)
+put(qm[0], qm[1], "/obj/effect/landmark/imprint_quartermaster_spot")
 
 # --- The Hollow. The originals are frozen into the north face, the cavity breathes in the middle,
 # and the earlier batches knelt round it until they stopped.
@@ -1428,6 +1496,8 @@ for (x, y) in ring[::max(1, len(ring) // 6)][:6]:
     put(x, y, "/obj/effect/landmark/imprint_batch_corpse")
     reserved.add((x, y))
 # A trail of lightsticks from the mouth of the Hollow down to the cavity: someone wanted to find their way back.
+mouth = min((c for c in hollow_cells if kind[c[0]][c[1]] == "cave"), key=lambda c: (c[0] - 212) ** 2 + (c[1] - 126) ** 2)
+item(mouth[0], mouth[1], P + "hollow_note")
 trail = [(212, 126), (211, 129), (210, 132), (208, 134)]
 for (x, y) in trail:
     if kind[x][y] == "cave":
@@ -1465,77 +1535,8 @@ for (x, y) in crystals:
     put(x, y, "/obj/structure/prop/ice_colony/ice_crystal/imprint")
 dress_cave("hollow")
 
-place(55, 77, "/obj/structure/machinery/imprint_breaker/medical")
-place(107, 77, "/obj/structure/machinery/imprint_breaker/comms")
-item(90, 128, "/obj/item/ammo_magazine/revolver/small")
 
-# --- Generic furnishing: line the walls of every room by theme, lightly, after the hand-placed pieces.
-PALETTE = {
-    "med": [CABINET, "/obj/structure/closet/secure_closet/medical1", "/obj/structure/machinery/iv_drip", TABLE, RACK, PLANT],
-    "morgue": ["/obj/structure/closet/bodybag", TABLE, RACK],
-    "lab": [SERVER, SENSOR, TABLE, CABINET, "/obj/structure/prop/almayer/computers/sensor_computer2"],
-    "hab": [LOCKER, WTABLE, PLANT, "/obj/structure/bookcase", RADIATOR, "/obj/structure/closet/cabinet"],
-    "admin": [CABINET, "/obj/structure/bookcase", PLANT],
-    "comms": [SERVER, SENSOR, "/obj/structure/prop/almayer/computers/sensor_computer3", RACK, TABLE],
-    "eng": [RACK, "/obj/structure/closet/toolcloset", "/obj/structure/closet/crate", "/obj/structure/largecrate/random", SENSOR,
-            "/obj/structure/reagent_dispensers/watertank"],
-    "hub": [PLANT, "/obj/structure/machinery/vending/cigarette", CHAIR],
-    "corr": ["/obj/structure/closet/emcloset", "/obj/structure/closet/firecloset", PLANT, RADIATOR],
-}
-CLOSET_JUNK = [RACK, "/obj/structure/closet/crate", "/obj/structure/largecrate/random", "/obj/structure/closet/emcloset",
-               "/obj/structure/closet/toolcloset", "/obj/structure/janitorialcart", "/obj/structure/largecrate/supply/supplies/flares",
-               "/obj/structure/machinery/space_heater"]
-for r in list(rooms.values()):
-    if r.a in ("safe", "maint", "lift", "void", "hollow", "descent", "memory", "caves"):
-        continue
-    if r.name.startswith("closet"):
-        junk = list(CLOSET_JUNK)
-        rng.shuffle(junk)
-        for side in ("n", "w", "e"):
-            along(r, side, junk, step=1, limit=rng.randint(1, 3))
-        scatter(r, "/obj/effect/decal/cleanable/cobweb", 0.05)
-        scatter(r, "/obj/effect/decal/cleanable/blood/oil", 0.04)
-        if rng.random() < 0.35:
-            anywhere(r, rng.choice(["/obj/item/stack/cable_coil", "/obj/item/tool/wrench", "/obj/item/device/flashlight/flare",
-                                    "/obj/item/tool/crowbar", "/obj/item/tool/extinguisher"]))
-        continue
-    pal = PALETTE.get(r.a)
-    if not pal:
-        continue
-    corridor = r.name.endswith("corr") or r.name == "eng_link"
-    for side in ("n", "s", "e", "w"):
-        tiles = wall_side(r, side)
-        for (x, y) in tiles:
-            if rng.random() < (0.05 if corridor else 0.22) and free(x, y) and not by_door(x, y):
-                # keep 3-wide corridors passable: only one object per cross-section
-                if corridor and any(free(x + ox, y + oy) is False for ox, oy in ((0, 1), (0, -1), (1, 0), (-1, 0))
-                                    if kind[x + ox][y + oy] == "room"):
-                    continue
-                put(x, y, rng.choice(pal))
-
-# --- Islands: something in the middle of every big room.
-ISLAND = {
-    "med": [(TABLE, TABLE), (CHAIR, CHAIR)],
-    "lab": [(TABLE, SENSOR), (OCHAIR, None)],
-    "comms": [(SERVER, SERVER, SERVER), (SERVER, SERVER, SERVER)],
-    "eng": [("/obj/structure/largecrate/random", "/obj/structure/closet/crate"), ("/obj/structure/largecrate/random", None)],
-    "hab": [(WTABLE, WTABLE), (CHAIR, CHAIR)],
-    "admin": [(WTABLE, WTABLE), (OCHAIR, None)],
-}
-for r in list(rooms.values()):
-    pattern = ISLAND.get(r.a)
-    if not pattern or r.name.startswith("closet") or r.name.endswith("corr"):
-        continue
-    x1, y1, x2, y2 = r.bbox
-    if x2 - x1 < 9 or y2 - y1 < 8:
-        continue
-    for (cx, cy) in ((x1 + (x2 - x1) // 3, (y1 + y2) // 2), (x1 + 2 * (x2 - x1) // 3, (y1 + y2) // 2)):
-        cells = [(cx + i, cy - j, p_) for j, row in enumerate(pattern) for i, p_ in enumerate(row) if p_]
-        if all(free(x, y) and not by_door(x, y) and (x, y) in r.tiles for x, y, _ in cells):
-            for x, y, p_ in cells:
-                put(x, y, p_, **({"dir": 1} if "chair" in p_ else {}))
-
-# --- Signs on walls beside key doors.
+# --- Signs beside key doors, and amber alcove signs beside every way into a rest alcove.
 
 
 def sign_by(x, y, path):
@@ -1546,12 +1547,28 @@ def sign_by(x, y, path):
     warnings.append(f"no wall for sign by {x},{y}")
 
 
-for (x, y, p) in ((80, 49, "cryo"), (57, 76, "medical"), (105, 76, "restrictedarea"), (80, 96, "bulkhead_door"),
-                  (104, 51, "hazard"), (72, 56, "maint"), (46, 66, "maint"), (114, 68, "maint"), (108, 59, "maint"),
-                  (108, 117, "maint"), (116, 91, "maint"), (23, 74, "fridge"), (127, 86, "terminal"),
-                  (82, 58, "restrictedarea"), (55, 37, "hazard"), (151, 76, "hazard"), (149, 17, "hazard"),
-                  (112, 49, "high_voltage"), (94, 114, "storage")):
+for (x, y, p) in ((80, 52, "cryo"), (61, 76, "medical"), (99, 76, "restrictedarea"), (80, 93, "bulkhead_door"),
+                  (105, 54, "hazard"), (39, 76, "fridge"), (122, 78, "terminal"), (82, 60, "restrictedarea"),
+                  (63, 42, "hazard"), (131, 76, "hazard"), (131, 22, "hazard"), (111, 56, "high_voltage"),
+                  (100, 109, "storage"), (72, 59, "maint"), (48, 68, "maint"), (105, 116, "maint"), (108, 87, "maint"),
+                  (124, 62, "maint"), (117, 71, "maint"), (34, 63, "hazard")):
     sign_by(x, y, "/obj/structure/sign/safety/" + p)
+for (x, y) in ((78, 59), (48, 74), (102, 113), (114, 74), (124, 56)):
+    sign_by(x, y, "/obj/structure/sign/imprint_alcove")
+
+# --- Wall-mounted pieces: shift them onto the wall they hang on.
+MOUNT_OFFSET = {(0, 1): {"pixel_y": 24}, (0, -1): {"pixel_y": -24}, (1, 0): {"pixel_x": 24}, (-1, 0): {"pixel_x": -24}}
+for x in range(1, W + 1):
+    for y in range(1, H + 1):
+        for i, (p_, v_) in enumerate(objs[x][y]):
+            if "imprint_breaker" not in p_:
+                continue
+            for d_, off in MOUNT_OFFSET.items():
+                if kind[x + d_[0]][y + d_[1]] == "wall":
+                    objs[x][y][i] = (p_, dict(v_, **off))
+                    break
+            else:
+                warnings.append(f"breaker at {x},{y} has no wall to hang on")
 
 # --- Vents and grime everywhere indoors.
 for r in rooms.values():
@@ -1603,6 +1620,11 @@ def flood(start):
 
 station_seen = flood((80, 75))
 descent_seen = flood((187, 26))
+if (196, 92) in descent_seen:
+    warnings.append("void stub B can be walked to without the crossing: the point of no return leaks")
+if (210, 92) not in descent_seen:
+    warnings.append("void stub A is unreachable from the landing")
+descent_seen |= flood((196, 92))
 for r in rooms.values():
     any_tile = next(iter(r.tiles))
     if any_tile not in station_seen and any_tile not in descent_seen:
@@ -1616,6 +1638,8 @@ if not any(kind[x][y] == "cave" and area[x][y] == A["hollow"] for (x, y) in desc
 
 
 def fmt_value(v):
+    if isinstance(v, str) and re.fullmatch(r"(/[a-z0-9_]+)+", v):
+        return v                                                  # a typepath, written bare
     if isinstance(v, str):
         return '"' + v.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
     return str(v)

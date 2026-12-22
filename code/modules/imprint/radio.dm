@@ -35,6 +35,8 @@
 		return
 	. = ..()
 	update_holder_hum()
+	if(!surge_locked)
+		report_signal()
 
 /obj/item/device/radio/imprint/attack_self(mob/user)
 	. = ..()
@@ -70,22 +72,28 @@
 		pre_surge_frequency = null
 
 /// How clearly this radio picks up a source on a given frequency, from a given distance.
-/// 2 = clear, 1 = every other word, 0 = static only, -1 = nothing.
+/// 4 = clear, 3 = most words, 2 = half the words, 1 = a word here and there, 0 = static with a voice under it,
+/// -1 = nothing. Each step of the dial (0.2) away from the source costs one level; being out of range costs one more.
 /obj/item/device/radio/imprint/proc/get_clarity(source_frequency, distance, range)
 	if(!on || !listening)
 		return -1
-	var/frequency_gap = abs(frequency - source_frequency)
+	var/steps = round(abs(frequency - source_frequency) / 2)
 	var/clarity
-	if(frequency_gap == 0)
-		clarity = 2
-	else if(frequency_gap <= 2)
-		clarity = 1
-	else if(frequency_gap <= 6)
-		clarity = 0
-	else
-		return -1
+	switch(steps)
+		if(0)
+			clarity = 4
+		if(1)
+			clarity = 3
+		if(2)
+			clarity = 2
+		if(3)
+			clarity = 1
+		if(4 to 6)
+			clarity = 0
+		else
+			return -1
 	if(distance > range)
-		clarity--
+		clarity = min(clarity - 1, 2)
 	return clarity
 
 /// Delivers a line from a broadcaster (or the Hum) to whoever holds this radio.
@@ -94,12 +102,58 @@
 	if(!holder?.client)
 		return
 	switch(clarity)
-		if(2)
+		if(4)
 			to_chat(holder, "<span class='radio'>[icon2html(src, holder)] <b>[speaker_name]</b> (recording): \"[line]\"</span>", type = MESSAGE_TYPE_RADIO)
+		if(3)
+			to_chat(holder, "<span class='radio'>[icon2html(src, holder)] <b>[speaker_name]</b> (recording, faint): \"[imprint_keep_words(line, 80)]\"</span>", type = MESSAGE_TYPE_RADIO)
+		if(2)
+			to_chat(holder, "<span class='radio'>[icon2html(src, holder)] <b>...</b> (through static): \"[imprint_keep_words(line, 50)]\"</span>", type = MESSAGE_TYPE_RADIO)
 		if(1)
-			to_chat(holder, "<span class='radio'>[icon2html(src, holder)] <b>...</b> (recording): \"[imprint_every_other_word(line)]\"</span>", type = MESSAGE_TYPE_RADIO)
+			to_chat(holder, "<span class='radio'>[icon2html(src, holder)] <i>kssshh...</i> \"[imprint_keep_words(line, 20)]\" <i>...hhhhk</i></span>", type = MESSAGE_TYPE_RADIO)
 		if(0)
-			to_chat(holder, "<span class='radio'>[icon2html(src, holder)] <i>[pick("kssshh", "khhhhh", "tsshhh")]...</i></span>", type = MESSAGE_TYPE_RADIO)
+			to_chat(holder, "<span class='radio'>[icon2html(src, holder)] <i>[pick("kssshh", "khhhhh", "tsshhh")]... there is a voice somewhere under the static, too faint to make out...</i></span>", type = MESSAGE_TYPE_RADIO)
+
+/// Called when the dial moves: tells the holder how the nearest source sounds now, so sweeping the dial has a
+/// warmer/colder feel instead of silence until you land on it.
+/obj/item/device/radio/imprint/proc/report_signal()
+	var/mob/holder = get_holder()
+	if(!holder?.client || !on || !listening)
+		return
+	var/best = -1
+	for(var/obj/structure/imprint_broadcaster/source as anything in GLOB.imprint.broadcasters)
+		if(!source.enabled || source.z != holder.z || get_dist(source, holder) > source.broadcast_range + 3)
+			continue
+		best = max(best, get_clarity(source.broadcast_frequency, get_dist(source, holder), source.broadcast_range))
+	var/hum_steps = round(abs(frequency - GLOB.imprint.hum_frequency) / 2)
+	if(hum_steps == 0)
+		to_chat(holder, SPAN_WARNING("[src]: a deep, patient tone fills the speaker. It is not static. It has been waiting for you to find it."))
+		return
+	if(hum_steps <= 3 && best < 2)
+		to_chat(holder, SPAN_WARNING("[src]: under the static, very low, there is a steady tone. It rises and falls like breathing."))
+		return
+	switch(best)
+		if(4)
+			to_chat(holder, SPAN_NOTICE("[src]: the static falls away completely. A voice, clear as if they were in the room."))
+		if(3)
+			to_chat(holder, SPAN_NOTICE("[src]: almost. The voice is nearly clear; one more notch, either way."))
+		if(2)
+			to_chat(holder, SPAN_NOTICE("[src]: words are breaking through the static now. You are close."))
+		if(1)
+			to_chat(holder, SPAN_NOTICE("[src]: the static has a voice in it, broken into pieces. Getting warmer."))
+		if(0)
+			to_chat(holder, SPAN_NOTICE("[src]: the hiss changes pitch. Something is transmitting near here, somewhere close on the dial."))
+
+/obj/item/device/radio/imprint
+	/// Cooldown for the "something nearby is transmitting" nudge.
+	COOLDOWN_DECLARE(nudge_cooldown)
+
+/// A broadcaster in range on a frequency this radio is nowhere near: let the holder know there is something to find.
+/obj/item/device/radio/imprint/proc/nudge()
+	var/mob/holder = get_holder()
+	if(!holder?.client || !on || !COOLDOWN_FINISHED(src, nudge_cooldown))
+		return
+	COOLDOWN_START(src, nudge_cooldown, 60 SECONDS)
+	to_chat(holder, SPAN_NOTICE("[src] gives a soft, rhythmic crackle. Something close by is transmitting on another frequency. You could sweep the dial to find it."))
 
 /// The comms operator's receiver: same dial, plus a signal meter that twitches near a source.
 /obj/item/device/radio/imprint/receiver
@@ -109,15 +163,19 @@
 /obj/item/device/radio/imprint/receiver/receive_line(speaker_name, line, clarity)
 	. = ..()
 	var/mob/holder = get_holder()
-	if(holder && clarity < 2)
-		to_chat(holder, SPAN_NOTICE("[src]'s signal needle [clarity >= 1 ? "swings hard" : "twitches"]."))
+	if(holder && clarity < 4)
+		to_chat(holder, SPAN_NOTICE("[src]'s signal needle sits at [clarity * 25]%."))
 
-/proc/imprint_every_other_word(line)
+/// Keeps roughly percent of the words in a line and replaces the rest with "...".
+/proc/imprint_keep_words(line, percent)
 	var/list/words = splittext(line, " ")
 	for(var/i in 1 to length(words))
-		if(i % 2 == 0)
+		if(!prob(percent))
 			words[i] = "..."
 	return jointext(words, " ")
+
+/proc/imprint_every_other_word(line)
+	return imprint_keep_words(line, 50)
 
 /// Garbles station band messages between players who are far apart.
 /datum/imprint_controller/proc/radio_distance_static(mob/listener, mob/speaker, message)
@@ -137,7 +195,7 @@
 /// subtype. Lines are "Speaker|Text"; a line without a speaker uses speaker_name.
 /obj/structure/imprint_broadcaster
 	name = "tape deck"
-	desc = "An old reel-to-reel deck, still turning. There is no speaker on it, only an antenna."
+	desc = "An old reel-to-reel deck, still turning. There is no speaker on it, only a stubby antenna: whatever it is playing goes out over the air. A radio tuned to the right frequency, close by, would pick it up."
 	icon = 'icons/obj/items/walkman.dmi'
 	icon_state = "taperecorder_idle"
 	anchored = TRUE
@@ -183,6 +241,8 @@
 		var/clarity = radio.get_clarity(broadcast_frequency, get_dist(radio, src), broadcast_range)
 		if(clarity >= 0)
 			radio.receive_line(speaker, text, clarity)
+		else if(get_dist(radio, src) <= broadcast_range)
+			radio.nudge()
 
 /// Every imprint radio within range, carried or on the floor.
 /proc/imprint_radios_near(atom/center, range)

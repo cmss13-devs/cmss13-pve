@@ -115,11 +115,12 @@ GLOBAL_LIST_INIT(imprint_hallucination_sounds, list(
 		else if(prob(10))
 			hallucinate_teammate_corpse()
 	if(tier >= 4)
+		// Rolled independently, so each effect turns up within a minute or two at this tier.
 		if(prob(15))
 			hallucinate_past()
-		else if(prob(10))
+		if(prob(20))
 			hallucinate_item()
-		else if(prob(8))
+		if(prob(8))
 			hallucinate_foreign_memory()
 
 // ---------------------------------------------------------------------------
@@ -204,7 +205,7 @@ GLOBAL_LIST_INIT(imprint_hallucination_sounds, list(
 /datum/component/imprint_coherence/proc/hallucinate_past()
 	var/list/spots = list()
 	for(var/obj/effect/landmark/imprint_past/spot as anything in GLOB.imprint_past_spots)
-		if(spot.z == owner.z && get_dist(spot, owner) <= 7 && (spot in view(7, owner)))
+		if(spot.z == owner.z && get_dist(spot, owner) <= 7 && (get_turf(spot) in view(7, owner)))
 			spots += spot
 	if(!length(spots))
 		return

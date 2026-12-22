@@ -111,15 +111,18 @@ GLOBAL_LIST_EMPTY(imprint_scene_locks)
 	imprint_play_text(viewer, "B-07", "The blood is white. You look down at your hands, and for a moment you can see the seams.", 6 SECONDS)
 	imprint_scene_end(viewer)
 
+/// The ride down. The caller has already blacked out the screen and moved the rider; this plays the text and fades in.
 /proc/imprint_cutscene_lift(mob/living/carbon/human/viewer, text)
 	if(!viewer?.client)
 		return
 	imprint_scene_begin(viewer)
 	viewer.overlay_fullscreen("imprint_cutscene", /atom/movable/screen/fullscreen/black)
-	imprint_play_text(viewer, "Down.", "The lift falls for a long time. In the dark, you remember something.", 4 SECONDS)
+	imprint_play_text(viewer, "Down.", "The lift falls for a long time. The cables sing. In the dark, you remember something.", 4 SECONDS)
 	if(text)
 		imprint_play_text(viewer, null, text, 6 SECONDS, body_color = IMPRINT_MEMORY_COLOR)
+	playsound_client(viewer.client, 'sound/machines/elevator_openclose.ogg', null, 60)
 	viewer.clear_fullscreen("imprint_cutscene", 3 SECONDS)
+	to_chat(viewer, SPAN_NOTICE("The cage door grinds open. Two kilometres of ice above you. The air is warmer down here than it should be."))
 	imprint_scene_end(viewer)
 
 /proc/imprint_cutscene_void(mob/living/carbon/human/viewer)
@@ -171,8 +174,10 @@ GLOBAL_LIST_INIT(imprint_memories, imprint_build_memories())
 		memories[entry[1]] = new /datum/imprint_memory(entry[1], entry[2], entry[3])
 	return memories
 
-/// Tile trigger: the first time a player with the matching role (or anyone, if role is unset) steps here, they
-/// get the memory. Place a line of these across a doorway.
+GLOBAL_LIST_EMPTY(imprint_memory_triggers)
+
+/// A room's memory. The first time a player with the matching role (or anyone, if role is unset) comes within
+/// trigger_range of it with a line of sight, or steps on it, they get the memory. One per room, in the middle.
 /obj/effect/imprint_memory_trigger
 	name = "imprint memory trigger"
 	icon = 'icons/landmarks.dmi'
@@ -183,23 +188,63 @@ GLOBAL_LIST_INIT(imprint_memories, imprint_build_memories())
 	var/memory_id
 	/// Only this role triggers it. Null means anyone, once each.
 	var/role
+	/// How close a player has to be, with line of sight.
+	var/trigger_range = 5
+
+/obj/effect/imprint_memory_trigger/Initialize(mapload, ...)
+	. = ..()
+	GLOB.imprint_memory_triggers += src
+
+/obj/effect/imprint_memory_trigger/Destroy()
+	GLOB.imprint_memory_triggers -= src
+	return ..()
 
 /obj/effect/imprint_memory_trigger/Crossed(atom/movable/crossing)
 	. = ..()
-	if(!ishuman(crossing) || !memory_id)
-		return
-	var/datum/component/imprint_coherence/coherence = crossing.GetComponent(/datum/component/imprint_coherence)
+	if(ishuman(crossing))
+		try_trigger(crossing)
+
+/obj/effect/imprint_memory_trigger/proc/try_trigger(mob/living/carbon/human/player)
+	if(!memory_id)
+		return FALSE
+	var/datum/component/imprint_coherence/coherence = player.GetComponent(/datum/component/imprint_coherence)
 	if(!coherence?.is_active())
-		return
+		return FALSE
 	if(role && coherence.role?.key != role)
-		return
+		return FALSE
 	if(memory_id in coherence.seen_memories)
-		return
+		return FALSE
 	var/datum/imprint_memory/memory = GLOB.imprint_memories[memory_id]
 	if(!memory)
-		return
+		return FALSE
 	coherence.seen_memories += memory_id
-	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(imprint_show_memory), crossing, memory.text)
+	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(imprint_show_memory), player, memory.text)
+	return TRUE
+
+/// Throttled check on movement, so walking past a trigger is enough.
+/datum/component/imprint_coherence/proc/on_moved_check_memories(datum/source)
+	SIGNAL_HANDLER
+	if(!COOLDOWN_FINISHED(src, memory_check_cooldown))
+		return
+	COOLDOWN_START(src, memory_check_cooldown, 1 SECONDS)
+	INVOKE_ASYNC(src, PROC_REF(check_memory_triggers))
+
+/// Called on each coherence tick and on movement: fires any memory trigger this player is near and can see.
+/datum/component/imprint_coherence/proc/check_memory_triggers()
+	var/turf/here = get_turf(owner)
+	if(!here)
+		return
+	for(var/obj/effect/imprint_memory_trigger/trigger as anything in GLOB.imprint_memory_triggers)
+		if(trigger.z != here.z || get_dist(trigger, here) > trigger.trigger_range)
+			continue
+		if(trigger.memory_id in seen_memories)
+			continue
+		if(trigger.role && role?.key != trigger.role)
+			continue
+		// The trigger itself is invisible, so test its turf for line of sight.
+		if(!(get_turf(trigger) in view(trigger.trigger_range, owner)))
+			continue
+		trigger.try_trigger(owner)
 
 /// Triggers a scripted scene for everyone who walks over it (once each): "lift" or "void".
 /obj/effect/imprint_scene_trigger

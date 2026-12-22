@@ -150,6 +150,8 @@ GLOBAL_LIST_EMPTY(imprint_cradles)
 /obj/structure/machinery/imprint_fuse_panel/get_examine_text(mob/user)
 	. = ..()
 	. += SPAN_NOTICE("[fuses] of 3 sockets are filled.")
+	if(fuses < 3)
+		. += SPAN_NOTICE("A laminated notice is cable-tied to the cover: <i>LOCKDOWN 7-B. LIFT FUSES HELD SEPARATELY. A: MEDICAL (MORGUE COLD STORE). B: HABITATION (ADMINISTRATOR). C: COMMS (BROADCAST DESK).</i>")
 
 /obj/structure/machinery/imprint_fuse_panel/attackby(obj/item/attacking_item, mob/user)
 	if(!istype(attacking_item, /obj/item/imprint_fuse))
@@ -235,19 +237,33 @@ GLOBAL_LIST_EMPTY(imprint_cradles)
 /datum/imprint_controller/proc/ride_lift(mob/living/rider, turf/arrival)
 	var/datum/component/imprint_coherence/coherence = rider.GetComponent(/datum/component/imprint_coherence)
 	var/memory_text
+	var/shown_id
 	if(coherence?.role?.lift_memory_id)
 		var/datum/imprint_memory/memory = GLOB.imprint_memories[coherence.role.lift_memory_id]
 		memory_text = memory?.text
+		shown_id = coherence.role.lift_memory_id
 	if(!memory_text)
 		var/datum/imprint_memory/memory = GLOB.imprint_memories["anyone_bore"]
 		memory_text = memory?.text
-	rider.Stun(30)
+		shown_id = "anyone_bore"
+	// The landing has a trigger for the same memory: don't play it twice.
+	if(coherence && shown_id)
+		coherence.seen_memories |= shown_id
+	// Black out first, then move, then play the scene: nobody sees the top floor after the fade.
+	ADD_TRAIT(rider, TRAIT_IMMOBILIZED, "imprint_lift")
+	rider.overlay_fullscreen("imprint_cutscene", /atom/movable/screen/fullscreen/black)
+	playsound_client(rider.client, 'sound/machines/elevator_move.ogg', null, 60)
+	sleep(1.5 SECONDS)
+	var/list/landing = list()
+	for(var/turf/open/spot in range(1, arrival))
+		if(!spot.density)
+			landing += spot
+	rider.forceMove(length(landing) ? pick(landing) : arrival)
 	if(rider.client)
 		imprint_cutscene_lift(rider, memory_text)
-	var/list/landing = list()
-	for(var/turf/open/spot in range(2, arrival))
-		landing += spot
-	rider.forceMove(length(landing) ? pick(landing) : arrival)
+	else
+		rider.clear_fullscreen("imprint_cutscene", 0)
+	REMOVE_TRAIT(rider, TRAIT_IMMOBILIZED, "imprint_lift")
 
 /datum/imprint_role
 	/// Memory shown on the lift ride down. Defaults to the shared "anyone_bore" memory.
@@ -268,23 +284,57 @@ GLOBAL_LIST_EMPTY(imprint_cradles)
 // ---------------------------------------------------------------------------
 // Ending targets
 
-/// The array that prints the imprints. Destroying it is the Silence ending.
+/// The array that prints the imprints. Destroying it is the Silence ending. It sits in a cage that has to be
+/// opened on purpose first, so a stray swing or bullet never ends the op by accident.
 /obj/structure/imprint_resonance_array
 	name = "resonance array"
-	desc = "A tall column of stacked copper rings, humming. Cables run from it to every cradle in the room. It is warm."
+	desc = "A tall column of stacked copper rings inside a locked mesh cage, humming. Thick cables run from it, under the floor, to every cradle in the hall. It is warm."
 	icon = 'icons/obj/structures/machinery/power.dmi'
 	icon_state = "ccharger1"
 	density = TRUE
 	anchored = TRUE
 	health = 400
 	var/destroyed = FALSE
+	var/caged = TRUE
+
+/obj/structure/imprint_resonance_array/get_examine_text(mob/user)
+	. = ..()
+	if(destroyed)
+		return
+	. += SPAN_NOTICE("A stencilled plate on the cage: <b>IMPRINT RESONANCE ARRAY A. PRINTS AND SUSTAINS ALL CRADLES IN THIS HALL. DO NOT INTERRUPT DURING A PRINT CYCLE.</b>")
+	. += SPAN_NOTICE("Its hum is the same note you keep hearing everywhere else, only quieter, and steadier, like something keeping time.")
+	if(caged)
+		. += SPAN_NOTICE("The cage is shut. The latch could be forced open by hand.")
+	else
+		. += SPAN_WARNING("The cage hangs open. The copper rings are exposed.")
+
+/obj/structure/imprint_resonance_array/attack_hand(mob/living/user)
+	if(destroyed || !caged)
+		return ..()
+	var/choice = tgui_alert(user, "The array is what printed you, and every cradle in this hall is wired to it. If it stops, nothing new will ever wake up in them: not the next batch, and not another you. The hum would stop too.\n\nForce the cage open? (Breaking the array is a final choice for the whole group.)", "Resonance array", list("Force the cage", "Leave it"))
+	if(choice != "Force the cage" || destroyed || !caged || !user.Adjacent(src))
+		return
+	user.visible_message(SPAN_WARNING("[user] starts forcing the latch on [src]'s cage."), SPAN_WARNING("You start forcing the latch."))
+	if(!do_after(user, 4 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE, src))
+		return
+	caged = FALSE
+	playsound(src, 'sound/effects/metal_crash.ogg', 40, TRUE)
+	user.visible_message(SPAN_WARNING("[user] wrenches [src]'s cage open."), SPAN_WARNING("The cage swings open. The hum gets louder."))
+	message_admins("Imprint: [key_name_admin(user)] opened the resonance array's cage. It can now be destroyed (Silence ending).")
 
 /obj/structure/imprint_resonance_array/attackby(obj/item/attacking_item, mob/living/user)
 	. = ..()
-	if(attacking_item.force)
-		take_array_damage(attacking_item.force, user)
+	if(!attacking_item.force)
+		return
+	if(caged)
+		to_chat(user, SPAN_WARNING("The blow rings off the cage. You would have to open it first."))
+		return
+	take_array_damage(attacking_item.force, user)
 
 /obj/structure/imprint_resonance_array/bullet_act(obj/projectile/bullet)
+	if(caged)
+		visible_message(SPAN_WARNING("[bullet] sparks off [src]'s cage."))
+		return TRUE
 	take_array_damage(bullet.damage, bullet.firer)
 	return TRUE
 
@@ -295,34 +345,45 @@ GLOBAL_LIST_EMPTY(imprint_cradles)
 	playsound(src, 'sound/effects/metalhit.ogg', 40, TRUE)
 	if(health > 0)
 		if(prob(25))
-			visible_message(SPAN_WARNING("[src]'s hum stutters."))
+			visible_message(SPAN_WARNING("[src]'s hum stutters. Somewhere, every cradle in the hall flickers."))
 		return
 	destroyed = TRUE
 	icon_state = "ccharger0"
 	visible_message(SPAN_DANGER("[src] shrieks, and then, for the first time in forty years, it is silent."))
+	for(var/obj/structure/imprint_cradle/cradle in range(14, src))
+		cradle.set_light(0)
 	message_admins("Imprint: the resonance array was destroyed[source ? " by [key_name_admin(source)]" : ""]. Use the Imprint GM menu to play the Silence ending when ready.")
 
 /// The comms array. Sending the distress call sets up the Broadcast ending.
 /obj/structure/machinery/imprint_comms_array
 	name = "long-range transmitter"
-	desc = "The station's long-range distress transmitter. The handset is off the hook. The frequency dial is set to 147.3, and you do not remember who set it."
+	desc = "The station's long-range distress transmitter. The handset is off the hook."
 	icon = 'icons/obj/structures/machinery/computer.dmi'
 	icon_state = "comm"
 	density = TRUE
 	anchored = TRUE
 	use_power = USE_POWER_NONE
 
+/obj/structure/machinery/imprint_comms_array/get_examine_text(mob/user)
+	. = ..()
+	. += SPAN_NOTICE("The screen reads: <b>OUTBOUND CARRIER: 147.3 (LOCKED BY OPERATOR OVERRIDE)</b>. You do not remember who set it.")
+	. += SPAN_WARNING("Someone has written across the glass in marker, pressing hard enough to tear the felt: <b>IT GOES WITH YOU. DO NOT SEND.</b>")
+
 /obj/structure/machinery/imprint_comms_array/attack_hand(mob/user)
 	if(GLOB.imprint.distress_sent)
-		to_chat(user, SPAN_NOTICE("The call is already going out, on a loop. The Hum is underneath it."))
+		to_chat(user, SPAN_NOTICE("The call is already going out, on a loop. Something else is underneath it."))
 		return
-	if(tgui_alert(user, "Send a distress call?", "Transmitter", list("Send it", "Not yet")) != "Send it")
+	var/warning = "The screen: OUTBOUND CARRIER LOCKED TO 147.3. Anything sent from here goes out on the same frequency as the tone, mixed with it, to anyone listening between here and home.\n\nAcross the glass, in marker: IT GOES WITH YOU. DO NOT SEND.\n\nSend a distress call anyway? (This is a final choice for the whole group.)"
+	if(tgui_alert(user, warning, "Long-range transmitter", list("Send it", "Step away")) != "Send it")
 		return
-	if(GLOB.imprint.distress_sent)
+	if(GLOB.imprint.distress_sent || !user.Adjacent(src))
 		return
 	var/message = tgui_input_text(user, "Speak into the handset.", "Distress call", "This is Kessler Deep. We need help.")
+	if(!message || GLOB.imprint.distress_sent)
+		return
 	GLOB.imprint.distress_sent = TRUE
-	user.visible_message(SPAN_NOTICE("[user] speaks into the transmitter's handset."), SPAN_NOTICE("You speak into the handset. Under your voice, faintly, the Hum comes through the earpiece."))
+	playsound(src, 'sound/machines/terminal_success.ogg', 40, TRUE)
+	user.visible_message(SPAN_NOTICE("[user] speaks into the transmitter's handset."), SPAN_NOTICE("You speak into the handset. Under your voice, faintly, the low note from 147.3 comes through the earpiece, and for a moment it sounds pleased."))
 	message_admins("Imprint: [key_name_admin(user)] sent the distress call: \"[message]\". Use the Imprint GM menu to play the Broadcast ending when ready.")
 
 // ---------------------------------------------------------------------------
@@ -421,7 +482,7 @@ GLOBAL_LIST_EMPTY(imprint_original_landmarks)
 	name = "lockdown code card"
 
 /obj/item/paper/imprint_lockdown_card/Initialize(mapload, photo_list)
-	info = "KESSLER DEEP - SECURITY USE ONLY\n\nMedical wing lockdown override: [GLOB.imprint.get_code("medical")]\n\nDo not memorise. Do not remove from the drawer."
+	info = "KESSLER DEEP SECURITY. SECURITY USE ONLY.\n\nLockdown order 7-B, medical wing override.\nEnter at the keypad on the medical wing door, west of the atrium.\n\nOverride code: \[b\][GLOB.imprint.get_code("medical")]\[/b\]\n\nDo not memorise. Do not remove from the drawer. Do not open the wing for anyone who is humming."
 	return ..()
 
 /// A door bolted until its wing's breaker is thrown.
@@ -603,8 +664,12 @@ GLOBAL_LIST_EMPTY(imprint_batch_corpse_spots)
 	quartermaster.equip_to_slot_or_del(suit, WEAR_BODY)
 	quartermaster.set_languages(list(LANGUAGE_ENGLISH))
 	quartermaster.faction = FACTION_IMPRINT
+	// The chair only exists while someone is sitting in it.
 	var/obj/structure/bed/chair/chair = locate() in get_turf(spot)
-	chair?.buckle_mob(quartermaster, quartermaster)
+	if(!chair)
+		chair = new(get_turf(spot))
+		chair.dir = spot.dir
+	chair.buckle_mob(quartermaster, quartermaster)
 	quartermaster.AddComponent(/datum/component/imprint_mutterer, list(
 		"I counted it again. Forty litres. I counted it again.",
 		"No, I told you, the others went up. I stayed for the count.",

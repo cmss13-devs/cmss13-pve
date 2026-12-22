@@ -10,6 +10,8 @@
 	mob_inherent_traits = list()
 	rarity_value = 1
 	knock_down_reduction = 1
+	// Imprints are locked to walking (ai_routines.dm); this makes the walk brisk rather than a crawl.
+	slowdown = IMPRINT_WALK_SLOWDOWN
 	stun_reduction = 1
 	acid_blood_dodge_chance = 0
 	flags = NO_BREATHE|NO_CLONE_LOSS|NO_BLOOD|NO_POISON|IS_SYNTHETIC|NO_CHEM_METABOLIZATION|NO_NEURO|HAS_UNDERWEAR|HAS_HARDCRIT

@@ -1,6 +1,6 @@
 // The descent (Act 3): the wrong station, the void and the Hollow.
-// Rooms that describe themselves differently to each role, a corridor that loops, and the frozen originals,
-// whose touch is the Return ending's trigger.
+// Rooms that describe themselves differently to each role, the one-way crossing into the void, the voices in it,
+// and the frozen originals, whose touch is the Return ending's trigger.
 
 // ---------------------------------------------------------------------------
 // Areas and turfs
@@ -14,7 +14,7 @@
 /// The cavity the crew walked into on day nine.
 /turf/closed/void/imprint_cavity
 	name = "the cavity"
-	desc = "The ice stops, and below it there is nothing. Not darkness: nothing. The Hum is coming from here. It is coming from everywhere, but mostly from here."
+	desc = "The ice stops, and below it there is nothing. Not darkness: nothing. The low note you have been hearing all along is coming from here. It is coming from everywhere, but mostly from here."
 
 /obj/structure/prop/ice_colony/ice_crystal/imprint
 	desc = "A spar of clear ice as tall as a person. There is a shape inside it, very small, like a word written on a grain of rice."
@@ -181,48 +181,79 @@ GLOBAL_LIST_EMPTY(imprint_variant_seen)
 	icon_state = "hypersleep_open"
 	spawn_cradle = FALSE
 
-// ---------------------------------------------------------------------------
-// The corridor that loops
+/// The lift car at the bottom of the bore. It is not going back up.
+/obj/structure/machinery/imprint_lift_console/arrived
+	name = "lift control"
+	desc = "The lift's lower control: a single large lever marked <i>ASCEND</i>. It is locked in place. Above it, the cable drum has been cut through."
 
-/// Walking over this sends an imprint back to the matching target, a few times, before it lets them through.
-/obj/effect/imprint_geometry_loop
-	name = "imprint geometry loop"
+/obj/structure/machinery/imprint_lift_console/arrived/attack_hand(mob/user)
+	playsound(src, 'sound/effects/metalhit.ogg', 30, TRUE)
+	to_chat(user, SPAN_WARNING("The lever will not move. Someone cut the cable drum a long time ago, from down here, so that nobody could go back up."))
+
+// ---------------------------------------------------------------------------
+// The crossing into the void: a point of no return
+
+/// Stepping on this moves an imprint the same distance along an identical stretch of void that has no door behind
+/// it. The void is black, so the move is seamless: the first time they look back, the door is simply gone.
+/// Whatever they are pulling comes with them.
+/obj/effect/imprint_void_crossing
+	name = "imprint void crossing"
 	icon = 'icons/landmarks.dmi'
 	icon_state = "x3"
 	anchored = TRUE
 	invisibility = INVISIBILITY_MAXIMUM
-	/// Matches an /obj/effect/landmark/imprint_loop_target.
-	var/loop_id
-	/// How many times each imprint is sent back before the corridor lets them through.
-	var/loops = 2
-	var/list/passes = list()
+	var/offset_x = 0
+	var/offset_y = 0
 
-/obj/effect/imprint_geometry_loop/Crossed(atom/movable/crossing)
+/obj/effect/imprint_void_crossing/Crossed(atom/movable/crossing)
 	. = ..()
-	if(!ishuman(crossing) || !loop_id)
+	if(!isliving(crossing))
 		return
-	var/mob/living/carbon/human/walker = crossing
-	var/datum/component/imprint_coherence/coherence = walker.GetComponent(/datum/component/imprint_coherence)
-	if(!coherence?.is_active())
-		return
-	var/count = passes[walker.real_name] || 0
-	if(count >= loops)
-		return
-	var/obj/effect/landmark/imprint_loop_target/target
-	for(var/obj/effect/landmark/imprint_loop_target/candidate in GLOB.landmarks_list)
-		if(candidate.loop_id == loop_id)
-			target = candidate
-			break
+	var/mob/living/walker = crossing
+	var/turf/target = locate(x + offset_x, y + offset_y, z)
 	if(!target)
 		return
-	passes[walker.real_name] = count + 1
-	walker.forceMove(get_turf(target))
-	if(count + 1 == loops)
-		to_chat(walker, SPAN_WARNING("<i>This corridor again. You are sure of it now. You have walked it [loops + 1] times.</i>"))
-	else
-		to_chat(walker, SPAN_NOTICE("<i>The corridor is longer than it looked.</i>"))
+	var/atom/movable/pulled = walker.pulling
+	walker.forceMove(target)
+	if(pulled && !pulled.anchored)
+		var/turf/behind = get_step(target, get_dir(walker, pulled) || SOUTH)
+		pulled.forceMove(isturf(behind) && !behind.density ? behind : target)
+		walker.start_pulling(pulled)
+	if(ishuman(walker))
+		var/datum/component/imprint_coherence/coherence = walker.GetComponent(/datum/component/imprint_coherence)
+		if(coherence?.is_active())
+			message_admins("Imprint: [key_name_admin(walker)] crossed into the void. They cannot go back.")
 
-/obj/effect/landmark/imprint_loop_target
-	name = "imprint loop target"
-	icon_state = "x3"
-	var/loop_id
+// ---------------------------------------------------------------------------
+// Voices in the void
+
+/datum/imprint_controller
+	var/next_void_echo = 0
+
+/// Every few seconds, everyone in the void hears something: a log someone left at an alcove terminal, or a line
+/// somebody said out loud earlier in the op.
+/datum/imprint_controller/proc/void_echoes()
+	if(world.time < next_void_echo)
+		return
+	next_void_echo = world.time + rand(6, 11) SECONDS
+	var/list/listeners = list()
+	for(var/mob/living/carbon/human/player as anything in get_players())
+		if(istype(get_area(player), /area/imprint/void))
+			listeners += player
+	if(!length(listeners))
+		return
+	var/list/pool = list()
+	for(var/list/entry as anything in recorded_logs)
+		pool += list(list(entry["speaker"], entry["message"], TRUE))
+	for(var/name in templates)
+		var/datum/imprint_template/template = templates[name]
+		var/count = length(template.speech_log)
+		for(var/i in max(1, count - 15) to count)
+			if(count)
+				pool += list(list(name, template.speech_log[i], FALSE))
+	if(!length(pool))
+		return
+	var/list/chosen = pick(pool)
+	for(var/mob/living/carbon/human/listener as anything in listeners)
+		var/whose = chosen[1] == listener.real_name ? "your own voice" : "[chosen[1]]'s voice"
+		to_chat(listener, "<span style='color:#9b59b6;font-style:italic'>Out of the dark, close to your ear, [whose][chosen[3] ? ", as if played back from a log terminal" : ""]: \"[corrupt_text(chosen[2], 3)]\"</span>")

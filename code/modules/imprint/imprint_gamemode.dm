@@ -7,8 +7,8 @@
 	votable = FALSE
 	toggleable_flags = MODE_NO_JOIN_AS_XENO|MODE_HARDCORE_PERMA|MODE_DISABLE_FS_PORTRAIT
 	static_comms_amount = 0
-	/// Every corpse spawner on Kessler Deep fires: they are the original crew, not random dressing.
-	corpses_to_spawn = 7
+	/// The dead crew are spawned by the op's own landmarks (dressing.dm), stripped of storage. No stock corpses.
+	corpses_to_spawn = 0
 	requires_comms = FALSE
 	role_mappings = list(/datum/job/imprint = JOB_IMPRINT)
 
@@ -23,6 +23,9 @@
 	// Players are equipped before post_setup, so their faces exist to put on the dead.
 	GLOB.imprint.spawn_batch_corpses()
 	GLOB.imprint.place_spare_keycard()
+	GLOB.imprint.spawn_crew_corpses()
+	// After the cold open has played: the station's recorded welcome, still running for nobody.
+	addtimer(CALLBACK(GLOB.imprint, TYPE_PROC_REF(/datum/imprint_controller, pa_welcome)), 50 SECONDS)
 	message_admins("Imprint: the operation is live. [length(GLOB.imprint_joe_spawns)] Working Joes spawned. Use the Game Master.Imprint verbs to run it.")
 
 /datum/game_mode/imprint/announce()

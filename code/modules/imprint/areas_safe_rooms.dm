@@ -282,8 +282,8 @@ GLOBAL_DATUM_INIT(imprint_shared_storage, /obj/imprint_shared_storage, new)
 /obj/structure/machinery/imprint_breaker
 	name = "breaker panel"
 	desc = "A heavy wall-mounted breaker. The handle is down."
-	icon = 'icons/obj/structures/machinery/power.dmi'
-	icon_state = "light0"
+	icon = 'icons/obj/imprint/imprint.dmi'
+	icon_state = "breaker_off"
 	density = FALSE
 	anchored = TRUE
 	use_power = USE_POWER_NONE
@@ -310,7 +310,7 @@ GLOBAL_DATUM_INIT(imprint_shared_storage, /obj/imprint_shared_storage, new)
 	if(thrown)
 		return
 	thrown = TRUE
-	icon_state = "light1"
+	icon_state = "breaker_on"
 	set_light(0)
 	desc = "A heavy wall-mounted breaker. The handle is up."
 	playsound(src, 'sound/machines/click.ogg', 50, TRUE)

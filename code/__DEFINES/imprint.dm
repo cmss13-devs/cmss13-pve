@@ -47,7 +47,7 @@
 #define IMPRINT_SOUND_CHANNEL_CUTSCENE 1012
 
 // Placeholder audio. Replace these with the real files once they exist (for example sound/imprint/hum.ogg).
-#define IMPRINT_SOUND_HUM 'sound/ambience/ambimalf.ogg'
+#define IMPRINT_SOUND_HUM 'sound/ambience/the_hum.ogg'
 #define IMPRINT_SOUND_DISTRESS 'sound/ambience/signal.ogg'
 #define IMPRINT_SOUND_SAFE_ROOM 'sound/ambience/ambigen3.ogg'
 

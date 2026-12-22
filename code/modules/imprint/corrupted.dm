@@ -129,6 +129,10 @@
 	ai_component?.ai_brain?.has_nightvision = TRUE
 	ai_component?.ai_brain?.appraise_inventory()
 	copy.AddComponent(/datum/component/imprint_corrupted, template, batch)
+	// Same walking pace as the players, a little slower, so a careful group can always get away.
+	imprint_force_walk(copy)
+	copy.speed = 1
+	copy.AddComponent(/datum/component/imprint_wanderer, 8, GLOB.imprint_copy_emotes)
 	return copy
 
 /datum/component/imprint_corrupted
@@ -246,6 +250,8 @@ GLOBAL_LIST_EMPTY(imprint_joe_spawns)
 	var/datum/component/human_ai/ai_component = joe.AddComponent(/datum/component/human_ai)
 	ai_component?.ai_brain?.has_nightvision = TRUE
 	ai_component?.ai_brain?.appraise_inventory()
+	imprint_force_walk(joe)
+	joe.AddComponent(/datum/component/imprint_wanderer, 6, GLOB.imprint_joe_emotes)
 	return joe
 
 // ---------------------------------------------------------------------------

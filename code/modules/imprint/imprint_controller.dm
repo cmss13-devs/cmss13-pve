@@ -50,6 +50,7 @@ GLOBAL_DATUM_INIT(imprint, /datum/imprint_controller, new)
 	START_PROCESSING(SSprocessing, src)
 
 /datum/imprint_controller/process(delta_time)
+	void_echoes()
 	tick_progress += delta_time SECONDS
 	if(tick_progress < IMPRINT_TICK)
 		return
@@ -101,6 +102,7 @@ GLOBAL_DATUM_INIT(imprint, /datum/imprint_controller, new)
 /datum/imprint_controller/proc/register_player(mob/living/carbon/human/player, datum/imprint_role/role)
 	activate()
 	player.AddComponent(/datum/component/imprint_coherence, role)
+	imprint_force_walk(player)
 	// Equipment happens before the job code moves the player to their spawn point, so wait a tick.
 	addtimer(CALLBACK(src, PROC_REF(place_in_cradle), player, role), 1)
 	var/datum/imprint_template/template = capture_template(player, role)
@@ -148,7 +150,7 @@ GLOBAL_DATUM_INIT(imprint, /datum/imprint_controller, new)
 			continue
 		coherence.adjust(-15, TRUE)
 		coherence.update_hum()
-		to_chat(coherence.owner, SPAN_HIGHDANGER("Every radio on the station opens at once, and the Hum pours out of all of them."))
+		to_chat(coherence.owner, SPAN_HIGHDANGER("Every radio on the station opens at once, and the same low note pours out of all of them."))
 	for(var/obj/structure/machinery/light/light in GLOB.machines)
 		if(!is_ground_level(light.z) || prob(50))
 			continue
@@ -164,3 +166,24 @@ GLOBAL_DATUM_INIT(imprint, /datum/imprint_controller, new)
 	for(var/datum/component/imprint_coherence/coherence as anything in coherence_list)
 		coherence.update_hum()
 	message_admins("Imprint: Hum surge ended.")
+
+// ---------------------------------------------------------------------------
+// The station PA
+
+/// A station PA message: a chime and a line of text to every imprint player.
+/datum/imprint_controller/proc/pa_announce(text)
+	for(var/mob/living/carbon/human/player as anything in get_players())
+		if(!player.client)
+			continue
+		playsound_client(player.client, 'sound/misc/notice2.ogg', null, 50)
+		to_chat(player, "<span class='big' style='color:#b8c98a'><b>STATION PA:</b> [text]</span>")
+
+/// Plays once, after the players wake. Orients them without telling them what they are.
+/datum/imprint_controller/proc/pa_welcome()
+	pa_announce("\"Good morning, Kessler Deep! Print lot B-07 is complete. Welcome back to work. Please report to your supervisor for today's duties. Feeling foggy? That's perfectly normal after printing. Remember: a rested mind is a coherent mind. Shielded rest alcoves are marked in amber, in every wing. Have a productive shift.\"")
+	for(var/mob/living/carbon/human/player as anything in get_players())
+		to_chat(player, SPAN_NOTICE("<i>The recording clicks off. It sounds like it has been playing to an empty station for a very long time.</i>"))
+
+/datum/imprint_controller/proc/spawn_crew_corpses()
+	for(var/obj/effect/landmark/imprint_crew_corpse/spot as anything in GLOB.imprint_crew_corpse_spots)
+		spot.spawn_corpse()

@@ -10,5 +10,6 @@
     ],
     "environment_traits": {
         "COLD": true
-    }
+    },
+    "disable_ship_map": true
 }

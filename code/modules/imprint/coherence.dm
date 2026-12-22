@@ -25,6 +25,7 @@
 	var/last_delta = 0
 	/// Memory triggers this player has already seen.
 	var/list/seen_memories = list()
+	COOLDOWN_DECLARE(memory_check_cooldown)
 
 /datum/component/imprint_coherence/Initialize(datum/imprint_role/role)
 	if(!ishuman(parent))
@@ -46,9 +47,10 @@
 	RegisterSignal(owner, COMSIG_HUMAN_TAKE_DAMAGE, PROC_REF(on_damage))
 	RegisterSignal(owner, COMSIG_MOB_DEATH, PROC_REF(on_death))
 	RegisterSignal(owner, COMSIG_MOB_LOGIN, PROC_REF(on_login))
+	RegisterSignal(owner, COMSIG_MOVABLE_MOVED, PROC_REF(on_moved_check_memories))
 
 /datum/component/imprint_coherence/UnregisterFromParent()
-	UnregisterSignal(owner, list(COMSIG_HUMAN_IMPRINT_PRE_SAY, COMSIG_HUMAN_TAKE_DAMAGE, COMSIG_MOB_DEATH, COMSIG_MOB_LOGIN))
+	UnregisterSignal(owner, list(COMSIG_HUMAN_IMPRINT_PRE_SAY, COMSIG_HUMAN_TAKE_DAMAGE, COMSIG_MOB_DEATH, COMSIG_MOB_LOGIN, COMSIG_MOVABLE_MOVED))
 
 /// Is this component still driving a live player?
 /datum/component/imprint_coherence/proc/is_active()
@@ -79,6 +81,7 @@
 	last_delta = delta
 	adjust(delta)
 	update_hum()
+	check_memory_triggers()
 	if(!in_safe_room() && !breaking)
 		run_tick_effects()
 
@@ -116,8 +119,23 @@
 	var/new_tier = get_tier_for(coherence)
 	if(new_tier == tier)
 		return
+	var/worse = new_tier > tier
 	tier = new_tier
 	update_grain()
+	if(!owner || !is_active())
+		return
+	if(worse)
+		switch(tier)
+			if(1)
+				to_chat(owner, SPAN_WARNING("Everything has picked up a faint grain, like an old recording played too many times. You tell yourself it is the cold."))
+			if(2)
+				to_chat(owner, SPAN_WARNING("You keep catching sounds at the edge of hearing. Light helps. Company helps. The warm alcoves help most. You are not sure how you know that."))
+			if(3)
+				to_chat(owner, SPAN_DANGER("Your thoughts are coming apart at the seams, and you are starting to see people who are not there. Get somewhere warm and lit. Get near the others."))
+			if(4)
+				to_chat(owner, SPAN_HIGHDANGER("You are no longer sure which of your memories are yours. If nobody pulls you back soon, something else is going to be wearing you."))
+	else if(tier < 2)
+		to_chat(owner, SPAN_NOTICE("Your head clears. The grain on everything thins out."))
 
 /datum/component/imprint_coherence/proc/tier_name()
 	switch(tier)

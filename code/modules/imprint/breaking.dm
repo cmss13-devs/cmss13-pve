@@ -59,6 +59,8 @@
 	body.faction_group = list(FACTION_IMPRINT_CORRUPTED)
 	var/datum/component/human_ai/ai_component = body.AddComponent(/datum/component/human_ai)
 	ai_component?.ai_brain?.has_nightvision = TRUE
+	body.speed = 1
+	body.AddComponent(/datum/component/imprint_wanderer, 8, GLOB.imprint_copy_emotes)
 	body.visible_message(SPAN_DANGER("[body] stops shaking. [body.p_they(TRUE)] turn[body.p_s()] slowly to look at you."), null, null, 7)
 	message_admins("Imprint: [key_name_admin(body)] has broken. Their body is now hostile.")
 
@@ -77,7 +79,7 @@
 	hum_voices |= ghost.ckey
 	add_verb(ghost.client, list(/client/proc/imprint_hum_speak, /client/proc/imprint_hum_suggest))
 	to_chat(ghost, SPAN_HIGHDANGER("Your body is not yours any more."))
-	to_chat(ghost, SPAN_NOTICE("You are part of the Hum now. You can speak through it with <b>Speak through the Hum</b>: anyone listening on the Hum's frequency hears you, and during a surge everyone does. You can whisper ideas for hallucinations to the GM with <b>Suggest to the GM</b>. Stay in character, and stay unsettling."))
+	to_chat(ghost, SPAN_NOTICE("You are part of the noise under the ice now. You can speak through it with <b>Speak through the noise</b>: anyone tuned to 147.3 hears you, and during a surge everyone does. You can whisper ideas for hallucinations to the GM with <b>Suggest to the GM</b>. Stay in character, and stay unsettling."))
 
 /datum/imprint_controller/proc/revoke_hum_voice(ckey)
 	hum_voices -= ckey
@@ -86,11 +88,11 @@
 		remove_verb(voice_client, list(/client/proc/imprint_hum_speak, /client/proc/imprint_hum_suggest))
 
 /client/proc/imprint_hum_speak()
-	set name = "Speak through the Hum"
+	set name = "Speak through the noise"
 	set category = "Imprint"
 	if(!(ckey in GLOB.imprint.hum_voices))
 		return
-	var/message = tgui_input_text(src, "What does the Hum say?", "The Hum")
+	var/message = tgui_input_text(src, "What does it say?", "Speak through the noise")
 	if(!message)
 		return
 	GLOB.imprint.hum_broadcast(message)
@@ -114,8 +116,8 @@
 /obj/item/imprint_stabiliser
 	name = "cognitive stabiliser"
 	desc = "A Seegson autoinjector. The label says <i>COGNITIVE STABILISER - IMPRINT USE ONLY - ADMINISTER AT ONSET</i>. Below that, in someone's handwriting: <i>buys you time. not much.</i>"
-	icon = 'icons/obj/items/syringe.dmi'
-	icon_state = "emergency_1"
+	icon = 'icons/obj/imprint/imprint.dmi'
+	icon_state = "stabiliser"
 	item_state = "hypo"
 	w_class = SIZE_TINY
 	var/used = FALSE
@@ -131,7 +133,7 @@
 		to_chat(user, SPAN_WARNING("Nothing happens. Whatever this was for, it is past that now."))
 		return TRUE
 	used = TRUE
-	icon_state = "empty"
+	icon_state = "stabiliser_empty"
 	name = "used [initial(name)]"
 	playsound(target, 'sound/items/hypospray.ogg', 50, TRUE)
 	user.visible_message(SPAN_NOTICE("[user] jabs [src] into [target == user ? "[user.p_their()] own" : "[target]'s"] neck."), \

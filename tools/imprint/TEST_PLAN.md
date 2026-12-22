@@ -23,12 +23,16 @@ Endings end the round, so a full test is **four rounds**:
 ## Setup
 
 1. Build with BUILD.bat and start the server.
-2. **Server tab → M: Change Ground Map → Kessler Deep**, then restart the round.
+2. **Server tab → M: Change Ground Map → Kessler Deep**, then restart the round. The ship map is switched off by the
+   map's own config (`disable_ship_map`), so there is nothing to change there.
 3. **Admin panel → Change Game Mode → Imprint**, before the round starts.
 4. Ready up as **???** and start the round.
 
 - [ ] The map loads without "failed to load" errors.
-- [ ] `runtime.log` has nothing from `code/modules/imprint/` (stock errors such as `current_map` are not ours).
+- [ ] `runtime.log` has nothing from `code/modules/imprint/`, and no nightmare or `current_map` runtimes (those came
+  from the ship map, which should now be off).
+- [ ] Six named crew corpses are spawned at round start (see phase 4 onwards). None of them carries a bag, belt,
+  pouch, radio, light, weapon or tool.
 
 ---
 
@@ -36,9 +40,9 @@ Endings end the round, so a full test is **four rounds**:
 
 ### 1. Waking up (cradle hall, lab)
 
-- [ ] The cold open plays with **your role's memory** (not "an ordinary morning"), then "Then nothing. Then cold."
+- [ ] The cold open plays with **your role's memory**, then "Then nothing. Then cold."
 - [ ] The reveal ("B-07 / The blood is white") does **not** play.
-- [ ] You are in a cradle at y=33 or y=39 in the cradle hall `(68..92, 30..47)`, not on a bare floor marker.
+- [ ] You wake in one of the six cradles around the array in the cradle hall `(72..88, 36..46)`.
 - [ ] Within about 12 s your cradle sprite changes to open.
 - [ ] Gear: cradle-issue jumpsuit, white shoes, a station radio on the belt, a badge in the ID slot.
 - [ ] Your role item is in your pockets:
@@ -52,85 +56,148 @@ Endings end the round, so a full test is **four rounds**:
   | Comms | A different radio (receiver) |
   | Geologist | Core sample |
 
-- [ ] Examining the badge shows *PRINT LOT B-07* on the back.
-- [ ] The hall is dark, but the cradles glow faint blue, and a **red light** marks the lab breaker at `(90, 31)`.
+- [ ] **Walk only:** the run toggle (HUD button and keybind) does nothing. Walking is noticeably quicker than a normal
+  walk (between walking and running), not a crawl.
+- [ ] About 50 s in, the **station PA** plays a chime and the "Good morning, Kessler Deep!" welcome, which mentions the
+  amber rest alcoves, then "The recording clicks off".
+- [ ] The hall is dark, but the cradles glow faint blue, and the lab breaker on the west wall `(72, 43)` shows a red
+  lamp. Its sprite is a breaker box with the handle **down**.
 - [ ] Open **Imprint: Coherence Readout**: your row shows 100, the act cap is 100, and the tier is "clear".
 - [ ] Stand in the dark for 30 s: the readout's last change shows -1 per 10 s.
-- [ ] Pull the lab breaker (3 s): the lab lights come on and the red light goes out.
-- [ ] Walk over `(78, 36)`: the "anyone_cradle" memory plays once, and doesn't play again if you cross it a second time.
-- [ ] The reserve cradle at `(79, 39)` is already open and empty (no seventh player).
-- [ ] The resonance array is at `(87, 44)`. Examine it, but **do not attack it this round**.
-- [ ] **Working Joes** wander about and do not attack. Examine one.
-- [ ] **Batch corpses** lie around the lab and wear **your** face, in B-01 to B-06 jumpsuits.
+- [ ] Pull the lab breaker (3 s): the handle goes **up**, the lamp turns green, and the lab lights come on.
+- [ ] **Lights:** the whole hall is lit, including the middle, not only the edges. Check the same in the observation
+  booth and every other room you enter today.
+- [ ] Memory: the "anyone_cradle" memory plays once when you come within 5 tiles of `(80, 43)` with line of sight,
+  which happens just by walking round the array. It doesn't play again.
+- [ ] The reserve cradle at `(80, 37)` is already open and empty (no seventh player).
+- [ ] **Resonance array** `(80, 40)`: examine it. It is behind a cage, and the text says what destroying it would do.
+  - [ ] Hit it with something, or shoot it: nothing happens while it's caged.
+  - [ ] Click it with an empty hand: a confirmation prompt explains it is a final choice for the group. **Choose No.**
+- [ ] **Working Joes** wander around the room they spawned in, stop now and then, and sometimes do an emote. They
+  don't attack. The Joe in the hub `(77, 70)` should visibly move about within a minute.
+- [ ] **Batch corpses** in the lab wear **your** face and B-01 to B-06 jumpsuits, and are clothed (not naked).
+- [ ] **Doors:** every door you pass through on a north–south route is drawn facing the right way.
 
 ### 2. The observation booth and the lab door
 
-- [ ] The booth door `(93, 43)` opens with your badge (this tests the access fix).
-- [ ] **Not** the administrator: the **spare master keycard** is on the east table at `(101, 37)`, and an admin message
-      says it was placed.
+- [ ] The booth door `(89, 41)` opens with your badge. Windows look out over the cradles.
+- [ ] The camera console stands **on a table** on the east wall `(95, 41)`.
+- [ ] **Not** the administrator: the **spare master keycard** is on the table at `(95, 40)`, and an admin message says
+  it was placed.
 - [ ] **Administrator:** no spare is there.
-- [ ] The cradle schedule paper at `(101, 39)` reads correctly.
-- [ ] Lab door `(80, 49)`: the first swipe fails ("The reader blinks red"), and the second swipe opens it.
+- [ ] The print log at `(95, 42)` is a full page and shows no raw HTML.
+- [ ] Records office `(64..70, 38..45)`, door `(71, 41)`: Clerk Tomas Varga's body, the coherence guidance and the
+  continuity memo on the desk. Examining the body shows their badge name and a line about how they died.
+- [ ] The scanning room `(73..79, 29..34)` and print store `(81..87, 29..34)` are off the south of the hall. The
+  maintenance log is in scanning.
+- [ ] Lab door `(80, 52)`: the first swipe fails ("The reader blinks red"), and the second swipe opens it.
 - [ ] Hit yourself once (or have a Joe hit you during a surge later): about 3 s later the **reveal** plays once.
-  The chat says "The blood is white", and the readout shows -5 for a hit of 10 or more.
 
-### 3. Safe alcove (lab alcove, `(73..77, 54..58)`)
+### 3. Safe alcove (lab alcove, `(73..77, 57..61)`, door `(78, 59)`)
 
-- [ ] Inside, the warm amber lamp is lit and the safe-room loop plays (placeholder sound).
+- [ ] An amber **alcove sign** is on the wall beside the door.
+- [ ] Walking in prints "The door seals behind you, and the noise in your head drops away...". Walking out prints the
+  exit line.
+- [ ] Inside, the warm amber lamp is lit and the safe-room loop plays. It should be audible (it used to be muted by
+  the deep ceiling).
+- [ ] The sound has normal reverb, and never goes quiet and muffled like outer space.
 - [ ] The readout shows +2 per 10 s inside, and drain stops.
 - [ ] Shared locker: put an item in, close it, and check that it appears in another alcove's locker later.
-- [ ] Recording terminal: click it and leave a log. Chat confirms "LOG SAVED".
+- [ ] **Recording terminal:** choose **Record a log** and leave one, then **Play back the logs**: it prints your log
+  with your name, where you were and the time. Examining the terminal shows the log count.
+- [ ] **Maintenance hatch** `(72, 59)` (west wall): it opens onto a shaft that runs west and then north to the medical
+  alcove.
+  - [ ] Crawler Ben Ashe's body lies in the shaft at about `(55, 59)`.
+  - [ ] The hatch at the far end `(48, 68)` will **not** open from the shaft side: "bolted from the other side".
 
-### 4. Hub and security (hub `(69..91, 65..87)`)
+### 4. Hub and security (hub `(72..88, 68..84)`)
 
-- [ ] The hub's four doors open. The lift console `(80, 81)` says there is no power.
-- [ ] The fuse panel `(84, 80)` says 0 of 3 when examined.
-- [ ] **Security office:** the lockdown card at `(88, 61)` shows a 4-digit medical code.
+- [ ] The hub's four doors open. The lift console `(80, 79)` says there is no power.
+- [ ] The fuse panel `(82, 79)` says 0 of 3 when examined, and shows the laminated "LOCKDOWN 7-B" list of where
+  security put the fuses.
+- [ ] The lockdown fuse order is on the table at `(83, 80)`.
+- [ ] **Security office** `(83..90, 57..63)`, door `(82, 60)`:
+  - [ ] The lockdown card at `(86, 63)` shows a 4-digit medical code, says where the keypad is, and reads well with
+    no raw tags.
   - [ ] The code is different in round 2.
-  - [ ] Shotgun `(89, 61)` and ammo `(92, 54)`.
-  - [ ] As the security officer, the memory trigger at `(85, 58)` fires.
+  - [ ] The camera console is on a table. The incident report is on the desk.
+  - [ ] Shotgun and 4 buckshot on the rack `(90, 57)`; revolver ammo in the locker `(90, 63)`.
+  - [ ] Deputy Ilse Marsh's body, with a death note on examine.
+  - [ ] As the security officer, the security memory fires within 5 tiles of `(86, 60)`.
+- [ ] **No storage loot:** check the containers in security and anywhere else today. Closets and lockers are empty
+  or hold one or two things. No toolbelts or toolboxes. No flare crates holding hundreds of flares (an alcove has 1
+  flare, a flare crate 2–4).
 
-### 5. Medical wing (keypad `(57, 76)`)
+### 5. Medical wing (keypad `(61, 76)`)
 
 - [ ] A wrong code is refused. The code from the card opens the door.
-- [ ] The medical breaker `(55, 77)` shows red, and turns the wing's lights on when pulled.
-- [ ] As the medic, the memory trigger at `(42..43, 81)` fires.
-- [ ] Spare stabiliser at `(55, 82)`.
-- [ ] **Morgue intercom** `(25, 69)`: tune the radio to **145.7**.
-  - [ ] Exact frequency and close by: clear lines.
-  - [ ] One step off (145.5 or 145.9): every other word.
-  - [ ] Further off, or more than 7 tiles away: static.
-- [ ] **Cold store:** a fuse is on the rack at `(27, 63)`. Take it.
-- [ ] 50% chance your own corpse is at `(20, 61)` or `(24, 61)`, killed by a gunshot wound. Restart the round to
-  see the other outcome.
-- [ ] **Print bay** `(20..28, 79..90)`: two B-06 cradles. The Joe spawn is at `(24, 84)`.
-- [ ] Unloaded flamer at `(34, 66)`, for the corrupted copy test in phase 9.
-- [ ] Medical alcove `(44..48, 67..71)`: the shared locker holds the item from phase 3.
+- [ ] The wing is compact: a corridor `(40..60, 75..77)` with rooms on both sides.
+- [ ] The medical breaker `(59, 77)` hangs on the corridor's north wall and lights the wing.
+- [ ] **Triage** `(52..59, 79..84)`: triage note and a spare stabiliser at `(54, 82)`. The stabiliser sprite is a
+  white autoinjector with an orange band and blue fluid.
+- [ ] **Infirmary** `(40..50, 79..86)`: Nurse Ada Okafor's body. As the medic, the medic memory fires within 5 tiles
+  of `(45, 84)`.
+- [ ] **Surgery** `(52..58, 67..73)`: unloaded flamer and a flamer tank at `(52, 72)`, the repair kit and the burn
+  note at `(52, 70)`.
+- [ ] **Pharmacy** `(40..44, 67..73)`: a second stabiliser in the medical closet at `(40, 72)`.
+- [ ] **Morgue** `(31..38, 72..80)`, door `(39, 76)`: four trays along the west wall, an autopsy table, the
+  examiner's desk with the morgue tags. It's laid out like a morgue, not scattered.
+- [ ] **Morgue intercom** `(38, 79)` on **145.7**:
+  - [ ] Exact frequency: clear lines.
+  - [ ] One step off (145.5/145.9): about 80% of words. Two steps: about half. Three steps: a few words.
+  - [ ] Four to six steps off: static, with a voice under it.
+  - [ ] Turning the dial prints **warmer/colder** feedback for the nearest broadcaster.
+  - [ ] With your radio on a far frequency near the intercom, you get a **nudge** at most once a minute: something on
+    the air nearby.
+- [ ] **Cold store** `(31..38, 64..70)`, door `(34, 71)`: a fuse on the rack at `(38, 65)`. Take it.
+  - [ ] 50% chance your own corpse is on one of the gurneys `(33, 67)` / `(36, 67)`, killed by a gunshot wound.
+  - [ ] The cave hatch `(34, 63)` opens from **inside** the cold store, onto the west cave.
+- [ ] **Print bay** `(40..48, 88..93)`: two B-06 cradles; a Joe wanders there.
+- [ ] **Quarantine** `(52..58, 86..92)`: the quarantine notice by the door.
+- [ ] **Medical alcove** `(46..50, 69..73)`, door `(48, 74)`:
+  - [ ] The shared locker holds the item from phase 3.
+  - [ ] The hatch `(48, 68)` **unbolts from this side** (2 s), joining the shaft to the lab alcove. This is the
+    medical wing's shortcut back toward the lab.
 
 ### 6. Engineering, then habitation
 
-- [ ] The engineering link door `(104, 51)` opens with your badge.
-- [ ] Generator room: pull the **engineering breaker** `(116, 47)`, then the **habitation breaker** `(117, 47)`.
-  The habitation breaker should unbolt the habitation door.
-- [ ] Flamer tank at `(106, 64)`.
-- [ ] Engineering alcove `(106..110, 54..58)`.
-- [ ] The habitation door `(80, 96)` was bolted before the breaker, and opens afterwards.
-- [ ] As the quartermaster, the stores memory at `(95, 117)` fires (only if you were dealt that role).
-- [ ] **Administrator's quarters:** a fuse is at `(102, 142)`.
-- [ ] **Tape deck** `(103, 142)` on **144.7**: it reads out the comms code digit by digit. Note the code.
-- [ ] As the administrator, the memory trigger at `(104, 139..140)` fires.
-- [ ] Habitation alcove `(103..107, 115..119)`.
+- [ ] The engineering link door `(105, 54)` opens with your badge.
+- [ ] **Generator room** `(106..116, 57..64)`: the breaker labels at `(112, 64)`. Pull the **habitation breaker**
+  `(108, 64)` and the **engineering breaker** `(110, 64)`. Both hang on the north wall. The habitation breaker should
+  unbolt the habitation door.
+- [ ] **Workshop** `(122..130, 45..51)`: Rigger Mateo Ruiz's body; hand tools on the bench, no toolboxes.
+- [ ] **Core lab** `(122..130, 35..42)`: core sample and core log. As the geologist, the bore memory fires within 5
+  tiles of `(126, 39)`.
+- [ ] **Bore head** `(106..130, 18..28)`: the drill over the marked shaft. The east door `(131, 22)` opens onto the
+  east cave.
+- [ ] **Engineering alcove** `(122..126, 57..61)`, door `(124, 56)`: the hatch `(124, 62)` opens onto a shaft. As the
+  technician, the shaft memory fires near `(121, 63)`. The far hatch `(117, 71)` into the comms alcove is **bolted
+  from the other side**.
+- [ ] The habitation door `(80, 93)` was bolted before the breaker, and opens afterwards.
+- [ ] **Habitation:** a spine north from the hub, a cross corridor at y=110..112, and rooms off both.
+  - [ ] Bathroom, mess, kitchen, family suite (the family letter and drawings), rec room, stores, four quarters.
+  - [ ] As the quartermaster, the stores memory fires within 5 tiles of `(100, 105)` (only if dealt that role).
+- [ ] **Administrator's quarters** `(83..91, 121..129)`: a fuse at `(86, 129)`, the admin note at `(88, 129)`.
+- [ ] **Tape deck** `(87, 129)` on **144.7**: it reads out the comms code digit by digit. Note the code.
+- [ ] As the administrator, the memory fires within 5 tiles of `(87, 125)`.
+- [ ] The administrator's office `(72..77, 122..128)` has the drilling order on the desk; the windows show the storm.
+- [ ] **Habitation alcove** `(100..104, 114..118)`, door `(102, 113)`: the east hatch `(105, 116)` opens onto a shaft
+  to the broadcast room. The far hatch `(108, 87)` is **bolted from the other side**.
 
-### 7. Comms (keypad `(105, 76)`)
+### 7. Comms (keypad `(99, 76)`)
 
-- [ ] The code from the tape opens the door. The comms breaker is at `(107, 77)`.
-- [ ] **Broadcast room:** a fuse is at `(113, 86)`.
-- [ ] Desk broadcaster `(114, 86)` on **148.1**.
-- [ ] As the comms officer, the memory trigger at `(110..111, 84)` fires.
-- [ ] Comms array `(137, 89)`: examine only. **Do not use it this round.**
-- [ ] Comms alcove `(112..116, 69..73)`.
-- [ ] Tune to the Hum on **147.3**: the Hum loop plays (placeholder), and the readout shows -3 per 10 s. Tune away and
-  it stops.
+- [ ] The code from the tape opens the door. The comms breaker hangs on the corridor's south wall at `(103, 75)`.
+- [ ] **Broadcast room** `(100..110, 79..86)`: a fuse at `(104, 85)`, the desk broadcaster at `(105, 85)` on **148.1**.
+  - [ ] As the comms officer, the memory fires within 5 tiles of `(105, 82)`.
+  - [ ] The hatch `(108, 87)` unbolts from inside the broadcast room.
+- [ ] **Operator's quarters** `(112..117, 79..84)`: the operator's notes give 144.7, 145.7 and 148.1.
+- [ ] **Transmitter room** `(119..127, 79..87)`: the checklist, and the comms array at `(123, 86)`.
+  - [ ] Examine: the carrier is locked to 147.3, and the warning "IT GOES WITH YOU. DO NOT SEND." is visible.
+  - [ ] Click it: the warning dialog appears. **Cancel it this round.** A blank message also cancels.
+- [ ] **Comms alcove** `(112..116, 69..73)`, door `(114, 74)`: the hatch `(117, 71)` unbolts from inside.
+- [ ] The antenna hatch `(131, 76)` at the east end of the corridor unbolts from inside, onto the east cave.
+- [ ] Tune to the Hum on **147.3**: Hum messages, `the_hum.ogg` loops, and the readout shows -3 per 10 s. Within 3
+  steps of 147.3 you get Hum messages too. Tune away and it stops.
 
 ### 8. Coherence tiers
 
@@ -138,57 +205,62 @@ Use **GM Menu → Coherence: set**, then wait about a minute outside an alcove a
 
 | Set to | Expect |
 |---|---|
-| 75 | Screen grain overlay |
-| 55 | Phantom sounds |
+| 75 | Screen grain overlay; a chat line telling you something is wrong and that light, company and alcoves help |
+| 55 | Phantom sounds; a worse warning |
 | 35 | Figures and phantom corpses. Speech sometimes swaps letters (say a few lines). |
-| 15 | Visions of the past near role spots, phantom items, and other roles' memories as text |
+| 15 | Visions of the past near role spots, **phantom items** (about 1 in 5 effect ticks), and other roles' memories as text |
 
+- [ ] Each step down prints its tier message once.
+- [ ] Set coherence back to 100: "Your head clears" prints.
 - [ ] Each memory waits for the previous one: no text is drawn on top of other text.
 - [ ] Entering an alcove clears active hallucinations.
-- [ ] Set coherence back to 100 when done.
 - [ ] **Coherence: freeze player** stops your drain. Turn the freeze off again.
 
 ### 9. Threats (GM menu)
 
 - [ ] Say a few distinctive lines in character first, so the copy has your speech to repeat.
 - [ ] **Spawn corrupted copy** of yourself, unarmed. Check that:
-  - [ ] It wears your face and a B-0x jumpsuit.
-  - [ ] It repeats lines you said.
+  - [ ] It wears your face and is **clothed** in a B-0x jumpsuit.
+  - [ ] It walks (it cannot run), wanders when it has no target, and repeats lines you said.
   - [ ] The readout shows -2 per 10 s while it's in view.
-  - [ ] It **cannot step into an alcove**. Stand inside one while it chases you.
+  - [ ] Stand inside an alcove while it chases you: it **cannot step onto the door tile**, so the door can close. It
+    gives up and wanders off instead of standing in the doorway.
 - [ ] Kill it with ordinary damage: it **gets back up** after 3–5 minutes.
 - [ ] Kill a second copy and burn it, or destroy its head: it stays down.
 - [ ] Spawn an **armed** copy: it shoots, and you lose 5 coherence per hit of 10 or more.
 - [ ] **Hum surge:**
-  - [ ] Your radio jumps to 147.3, and you lose 15 coherence.
+  - [ ] Your radio jumps to 147.3, and you lose 15 coherence. The dial gives no warmer/colder feedback while locked.
   - [ ] About half the lights flicker.
   - [ ] Joes turn hostile and speak their combat lines.
   - [ ] After 60 s everything returns to normal and your radio goes back to its old frequency.
 - [ ] **Hum echo**, **Speak through the Hum**, **PA announcement** (try a preset, then write your own) and
   **Hallucinate**: each one works.
-- [ ] **Spawn Working Joe** at your position.
+- [ ] **Spawn Working Joe** at your position: it walks and wanders.
 - [ ] Medic only: use the **field medkit** on yourself after taking damage. It heals, and the use count goes down.
 
 ### 10. The lift
 
-- [ ] Put the 3 fuses in the panel `(84, 80)`. It counts "N of 3", and the third gives the admin message "The bore lift is
+- [ ] Put the 3 fuses in the panel `(82, 79)`. It counts "N of 3", and the third gives the admin message "The bore lift is
   powered".
-- [ ] Pull the lever `(80, 81)` with **nobody in the lift square** `(78..82, 76..80)`. Expect "Nobody is standing in
+- [ ] Pull the lever `(80, 79)` with **nobody in the lift square** `(78..82, 74..78)`. Expect "Nobody is standing in
   the lift": the lift is **not** used up.
-- [ ] From inside the square: the "Down." cutscene plays with your role's lift memory. You land near `(187, 26)`.
+- [ ] From inside the square:
+  - [ ] The screen goes black **before** you move: you never see yourself back on the top floor.
+  - [ ] Lift sounds play, then your role's lift memory (or the bore memory), then the cage door opens.
+  - [ ] You stand **inside the lift car** at the landing: grid floor, warning stripes, and the car's locked lever
+    `(187, 30)`, which says the cable drum was cut.
+  - [ ] You can move again as soon as the scene ends. No long stun.
 - [ ] The admin message gives the rider count. Act 3 starts, and your coherence is capped at 70.
-- [ ] The lever then says it is locked down.
-- [ ] Optional: **Send to descent** with "One player" works (it only matters if you were left upstairs).
+- [ ] The upstairs lever then says it is locked down.
+- [ ] Optional: **Send to descent** with "One player" works.
 
 ### 11. The descent and the wrong station
 
-- [ ] Landing room `(180..194, 20..32)`: the "anyone_bore" memory fires at `(187, 30)`. Lightsticks and ore boxes are there.
+- [ ] Landing room `(180..194, 20..32)`: Driller Pia Lund's body beside the lift car `(182, 29)`.
+  - [ ] If your lift ride showed the bore memory, it does **not** play again here. If it showed a role memory, the bore
+    memory plays once near `(187, 31)`.
 - [ ] Ice cave down to the habitation corridor door `(200, 65)`.
-- [ ] **Looping corridor `(201..232, 64..66)`:**
-  - [ ] Walking east past x=206 sends you back to `(202, 65)` twice.
-  - [ ] The first message is "longer than it looked", the second is "walked it 3 times".
-  - [ ] The third walk lets you through.
-  - [ ] The note at `(204, 64)` reads correctly.
+- [ ] The corridor `(201..232, 64..66)` is a plain corridor now: **no loop**.
 - [ ] **Per-role room text:** walking into each room shows one line once, and not again if you re-enter:
 
   | Room | Door | Check |
@@ -196,22 +268,29 @@ Use **GM Menu → Coherence: set**, then wait about a minute outside an alcove a
   | Hub copy | `(210, 63)` | Its lever says "Far below you, something pulls a lever back" and does not move you |
   | Cradle copy | `(225, 63)` or `(217, 56)` | 7 open **B-08** cradles; the schedule paper at `(229, 57)` |
   | Kitchen | `(210, 67)` | Floor changes along a diagonal, sink mid-floor, window onto rock |
-  | Ward | `(217, 74)` | Carpet strip, chairs facing the wall; the east door `(231, 75)` opens onto rock |
-  | Schoolroom | `(210, 80)` | Drawings on every desk, back row facing the wrong way |
+  | Ward | `(217, 74)` | Carpet strip, chairs facing the wall; **no** east door |
+  | Schoolroom | `(210, 80)` | Drawings on every desk, back row facing the wrong way; the lesson paper at `(212, 88)` |
   | Quarters | `(226, 81)` or `(217, 86)` | Morgue tray beside the bunk |
-  | Chapel | `(226, 90)` | Pews facing the altar on the east wall; "the names" paper at `(233, 99)` |
+  | Chapel | `(226, 90)` | Pews facing the altar on the east wall; "the names" at `(233, 99)` with **no** `<br>` tags |
 
 - [ ] Earlier-batch corpses with your face are in the ward, the hub copy and the chapel.
 
-### 12. The void
+### 12. The void (point of no return)
 
 - [ ] From the schoolroom, take the north maintenance door `(210, 90)`.
-- [ ] The void cutscene plays once at `(209..211, 92)`.
-- [ ] The Hum plays while you're in the void and stops when you leave.
+- [ ] Walk north. On the third step `(y = 93)` you are moved without notice into an identical stretch with **no door
+  behind it**. An admin message says you crossed and cannot go back.
+  - [ ] Turn round: there is no way back to the schoolroom.
+  - [ ] If you were pulling something, it came with you.
+- [ ] The void cutscene plays once, two steps further on `(y = 95)`.
+- [ ] The Hum plays while you're in the void.
+- [ ] **Void echoes:** every 6–11 s you hear, distorted, either the log you recorded in phase 3 or a line you said
+  aloud earlier.
 - [ ] **GM Menu → Place missing quartermaster in the void:**
-  - [ ] A figure in a B-07 jumpsuit sits in a chair at `(212, 116)`.
+  - [ ] Before you press it, the void has **no chair** in it.
+  - [ ] A figure in a B-07 jumpsuit appears at about `(210, 113)`, in a chair that appears with them.
   - [ ] It mutters lines every 12–25 s while you're within 7 tiles.
-- [ ] Walk the void north to the Hollow `(212, 125)`.
+- [ ] Walk the void north to the Hollow. A note lies at the mouth `(212, 126)`.
 
 ### 13. The Hollow
 
@@ -245,35 +324,38 @@ Use **GM Menu → Coherence: set**, then wait about a minute outside an alcove a
 Use **Send to descent** or Jump to Coordinate to skip ahead as needed.
 
 - [ ] **Late join:** as a second client, or after observing, ??? must **not** be offered in the late-join list.
-- [ ] **Medic** (reroll or force the role), or carry the spare stabiliser from `(55, 82)`. Hold a stabiliser in hand.
+- [ ] **Medic** (reroll or force the role), or carry the spare stabiliser from `(54, 82)`. Hold a stabiliser in hand.
 - [ ] **Coherence: set → 0:**
   - [ ] "You can hear it clearly now", a fullscreen effect, you drop your held items and scream.
   - [ ] The admin message says you have 10 s.
 - [ ] Pick the stabiliser back up and inject yourself within 10 s:
   - [ ] "The noise recedes".
   - [ ] Coherence goes back to 15 and the overlay clears.
-  - [ ] The used injector is renamed "used ...".
+  - [ ] The used injector is renamed "used ...", and its sprite shows an empty window and a bare needle.
 - [ ] **Coherence: set → 0** again and let the 10 s run out:
   - [ ] You become a ghost.
-  - [ ] Your body turns hostile under AI control (corrupted faction).
-  - [ ] The ghost gets **Speak through the Hum** and the suggest verb, and both work.
+  - [ ] Your body turns hostile under AI control (corrupted faction), walks, and wanders when it has no target.
+  - [ ] The ghost gets **Speak through the noise** and the suggest verb, and both work.
 - [ ] **Break control:** revoke, then re-grant the Hum voice to your ghost.
 - [ ] **End op → Batch 8**: the "The cradles hum." and "B-08" cards play, and the round ends.
 
 ## Round 3: Silence
 
-- [ ] Get any weapon, such as the revolver, or a shotgun from security `(89, 61)` with ammo `(92, 54)`.
-- [ ] Attack the resonance array `(87, 44)` until it breaks (400 health). The admin message gives the Silence notice.
+- [ ] Get any weapon, such as the revolver, or the shotgun from security `(90, 57)`.
+- [ ] Click the resonance array `(80, 40)` and **confirm**: a 4 s action opens the cage, and an admin message says
+  so.
+- [ ] Attack the array until it breaks (400 health). The admin message gives the Silence notice, and the cradle
+  glow nearby goes out.
 - [ ] **End op → Silence**: the Hum cuts out (test while tuned to 147.3), the cards play, and the round ends.
 
 ## Round 4: Broadcast
 
-- [ ] Open comms with the tape code. Click the comms array `(137, 89)`: a confirm prompt, then a handset text box.
+- [ ] Open comms with the tape code. Click the comms array `(123, 86)`: the warning dialog, then a handset text box.
   The admin message quotes your call.
 - [ ] Clicking it again says the distress call was already sent.
 - [ ] **End op → Broadcast**:
   - [ ] The cards play.
-  - [ ] The distress sound plays with the Hum underneath (both placeholders).
+  - [ ] The distress sound (placeholder) plays with your Hum sound (`the_hum.ogg`) underneath.
   - [ ] The round ends.
 
 ---
@@ -287,3 +369,5 @@ Use **Send to descent** or Jump to Coordinate to skip ahead as needed.
   in the Hollow.
 - **Return for broken players:** broken players coming back as frail originals in the Return ending. This needs a
   second client who breaks first.
+- **Two people at the void crossing:** check with a second client that someone pulled across arrives beside the
+  puller, and that the one left behind cannot follow without crossing too.
