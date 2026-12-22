@@ -208,6 +208,9 @@
 /datum/component/imprint_coherence/proc/on_login(datum/source)
 	SIGNAL_HANDLER
 	hearing_hum = FALSE
+	// A new client has no theme playing: let the soundscape start it again if needed.
+	threat_playing = FALSE
+	threat_volume = 0
 	update_grain()
 	update_hum()
 

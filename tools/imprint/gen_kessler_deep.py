@@ -333,10 +333,13 @@ for y in (39, 40, 42, 43):
     window(89, y, "observation")
 room("records", [(64, 38, 70, 45)], "lab", floor=F_FAKEWOOD)
 door(71, 41, GENERIC_DOOR, "records")
-room("scanning", [(73, 29, 79, 34)], "lab", floor=F_STERILE)
-door(76, 35, MED_DOOR, "scanning")
-room("print_store", [(81, 29, 87, 34)], "lab", floor=F_FREEZER)
-door(84, 35, ENG_DOOR, "print_store")
+room("scanning", [(69, 29, 75, 34)], "lab", floor=F_STERILE)
+door(75, 35, MED_DOOR, "scanning")
+# The array chamber: sealed, straight south of the cradles. Every cradle's cable runs to its door.
+room("array_chamber", [(77, 28, 83, 34)], "lab", floor=F_CPLATE)
+door(80, 35, "/obj/structure/machinery/door/airlock/almayer/secure/colony/imprint_array_door", "array_chamber")
+room("print_store", [(85, 29, 91, 34)], "lab", floor=F_FREEZER)
+door(85, 35, ENG_DOOR, "print_store")
 
 # --- West: medical. One corridor; rooms either side; the morgue and its cold store at the far end.
 room("w_corr", [(62, 75, 70, 77)], "corr", fam="corr")
@@ -890,21 +893,38 @@ for nm, spot in (("lab_alcove", (75, 59)), ("med_alcove", (48, 71)), ("hab_alcov
                  ("comms_alcove", (114, 71)), ("eng_alcove", (124, 59))):
     furnish_alcove(nm, spot)
 
-# --- Cradle hall: seven cradles in a horseshoe around the array, cables in the floor, consoles by the wall.
-for x in range(79, 82):
-    for y in range(39, 42):
-        turf[x][y] = F_MARKED
-put(80, 40, "/obj/structure/imprint_resonance_array")
+# --- Cradle hall: seven cradles in a horseshoe open to the south. A cable runs from each one into a spine down the
+# middle of the hall, and the spine runs under the sealed array door.
 cradles = [(74, 39), (74, 42), (76, 44), (86, 39), (86, 42), (84, 44)]
 for (x, y) in cradles:
     put(x, y, "/obj/structure/imprint_cradle")
     put(x, y, "/obj/effect/landmark/start/imprint")
-put(80, 37, "/obj/structure/imprint_cradle/reserve")
-put(80, 37, "/obj/effect/landmark/start/imprint")
-for (x, y) in cradles + [(80, 37)]:
-    put(x + (1 if x < 80 else -1 if x > 80 else 0), y, STREAK)
-for (x, y) in ((80, 38), (80, 42), (79, 44), (78, 45)):
-    put(x, y, "/obj/effect/decal/cleanable/water") if False else put(x, y, OIL)
+put(80, 44, "/obj/structure/imprint_cradle/reserve")
+put(80, 44, "/obj/effect/landmark/start/imprint")
+cable_bits = {}
+
+
+def cable_run(points):
+    """Lays cable along an orthogonal polyline, joining onto any cable already there."""
+    for (ax, ay), (bx, by) in zip(points, points[1:]):
+        dx, dy = (bx > ax) - (bx < ax), (by > ay) - (by < ay)
+        x, y = ax, ay
+        while (x, y) != (bx, by):
+            nx, ny = x + dx, y + dy
+            out_bit = {(0, 1): 1, (0, -1): 2, (1, 0): 4, (-1, 0): 8}[(dx, dy)]
+            in_bit = {1: 2, 2: 1, 4: 8, 8: 4}[out_bit]
+            cable_bits[(x, y)] = cable_bits.get((x, y), 0) | out_bit
+            cable_bits[(nx, ny)] = cable_bits.get((nx, ny), 0) | in_bit
+            x, y = nx, ny
+
+
+for (x, y) in cradles:
+    cable_run([(x, y), (80, y)])
+cable_run([(80, 44), (80, 31)])
+for (x, y), bits in sorted(cable_bits.items()):
+    put(x, y, "/obj/effect/decal/imprint_cable", icon_state=f"cable_{bits}")
+for (x, y) in ((75, 38), (85, 41), (79, 45)):
+    put(x, y, OIL)
 place(75, 46, SENSOR)
 place(85, 46, SENSOR)
 place(72, 43, "/obj/structure/machinery/imprint_breaker/lab")
@@ -934,25 +954,38 @@ item(92, 44, "/obj/item/device/flashlight")
 row(65, 68, 45, CABINET)
 col(64, 38, 39, BOOKCASE)
 desk(68, 41, WTABLE, [P + "coherence_guidance", LAMP])
-desk(69, 41, WTABLE, [P + "continuity_memo"])
+desk(69, 41, WTABLE)
 place(68, 40, OCHAIR, dir=1)
 corpse(66, 40, "whitecollar", "Tomas Varga", "Records Clerk",
        "Slumped against the filing. The tips of their fingers are worn raw, as if they wrote for days without stopping.", d=8)
 put(66, 41, SPLAT)
 
 # --- Scanning: where the monthly scans were taken.
-place(74, 33, "/obj/structure/machinery/medical_pod/bodyscanner")
-place(76, 33, "/obj/structure/machinery/body_scanconsole")
-place(77, 30, "/obj/structure/machinery/optable")
-desk(79, 33, TABLE, ["/obj/item/stack/cable_coil", P + "maintenance_log"])
-place(73, 29, CABINET)
+place(70, 33, "/obj/structure/machinery/medical_pod/bodyscanner")
+place(72, 33, "/obj/structure/machinery/body_scanconsole")
+place(73, 30, "/obj/structure/machinery/optable")
+desk(75, 32, TABLE, ["/obj/item/stack/cable_coil", P + "maintenance_log"])
+place(69, 29, CABINET)
+
+# --- Array chamber: the array on a marked plate, the cable spine running into its base, monitoring racks to the sides.
+for x in range(79, 82):
+    for y in range(30, 33):
+        turf[x][y] = F_MARKED
+put(80, 31, "/obj/structure/imprint_resonance_array")
+col(77, 29, 32, SERVER)
+col(83, 29, 32, SERVER)
+place(78, 28, SENSOR)
+place(82, 28, SENSOR)
+for x in range(79, 82):
+    put(x, 34, STRIPES, dir=1)
+put(78, 33, OIL)
 
 # --- Print store: the scan archive, row upon row, kept cold.
-row(82, 85, 33, SERVER)
-row(82, 85, 31, SERVER)
-col(87, 30, 33, RACK)
-item(87, 31, "/obj/item/stack/cable_coil")
-put(86, 29, BATCH)
+row(86, 89, 33, SERVER)
+row(86, 89, 31, SERVER)
+col(91, 30, 33, RACK)
+item(91, 31, "/obj/item/stack/cable_coil")
+put(90, 29, BATCH)
 
 # --- Medical corridor.
 put(58, 75, ROLLER)
@@ -1181,7 +1214,7 @@ put(114, 81, BLOOD)
 
 # --- Transmitter room: the long-range array, its checklist, the racks.
 put(123, 86, "/obj/structure/machinery/imprint_comms_array")
-desk(121, 86, TABLE, [P + "transmitter_checklist"])
+desk(121, 86, TABLE)
 place(123, 85, CHAIR, dir=1)
 col(127, 81, 85, SERVER)
 col(119, 82, 84, SERVER)
@@ -1245,6 +1278,7 @@ item(125, 51, "/obj/item/tool/wirecutters")
 item(126, 51, "/obj/item/stack/cable_coil")
 place(130, 51, "/obj/structure/closet/imprint/tool")
 place(130, 46, RACK)
+item(130, 46, "/obj/item/imprint_door_spreader")
 corpse(126, 47, "bluecollar", "Mateo Ruiz", "Rigger",
        "Their ears are stuffed with cotton wool. There is dried blood under it.", d=2)
 put(127, 47, BLOOD)
@@ -1431,7 +1465,6 @@ for x in (206, 208, 213, 215):
             place(x, y - 1, WOOD_CHAIR, dir=1)
         item(x, y, PAPER, name="drawing", info=DRAWING)
 place(212, 88, WTABLE)
-item(212, 88, P + "lesson")
 item(212, 88, "/obj/item/tool/pen")
 variant(wsch, "school")
 
@@ -1496,8 +1529,6 @@ for (x, y) in ring[::max(1, len(ring) // 6)][:6]:
     put(x, y, "/obj/effect/landmark/imprint_batch_corpse")
     reserved.add((x, y))
 # A trail of lightsticks from the mouth of the Hollow down to the cavity: someone wanted to find their way back.
-mouth = min((c for c in hollow_cells if kind[c[0]][c[1]] == "cave"), key=lambda c: (c[0] - 212) ** 2 + (c[1] - 126) ** 2)
-item(mouth[0], mouth[1], P + "hollow_note")
 trail = [(212, 126), (211, 129), (210, 132), (208, 134)]
 for (x, y) in trail:
     if kind[x][y] == "cave":
@@ -1547,7 +1578,7 @@ def sign_by(x, y, path):
     warnings.append(f"no wall for sign by {x},{y}")
 
 
-for (x, y, p) in ((80, 52, "cryo"), (61, 76, "medical"), (99, 76, "restrictedarea"), (80, 93, "bulkhead_door"),
+for (x, y, p) in ((80, 52, "cryo"), (80, 35, "restrictedarea"), (61, 76, "medical"), (99, 76, "restrictedarea"), (80, 93, "bulkhead_door"),
                   (105, 54, "hazard"), (39, 76, "fridge"), (122, 78, "terminal"), (82, 60, "restrictedarea"),
                   (63, 42, "hazard"), (131, 76, "hazard"), (131, 22, "hazard"), (111, 56, "high_voltage"),
                   (100, 109, "storage"), (72, 59, "maint"), (48, 68, "maint"), (105, 116, "maint"), (108, 87, "maint"),
@@ -1561,7 +1592,7 @@ MOUNT_OFFSET = {(0, 1): {"pixel_y": 24}, (0, -1): {"pixel_y": -24}, (1, 0): {"pi
 for x in range(1, W + 1):
     for y in range(1, H + 1):
         for i, (p_, v_) in enumerate(objs[x][y]):
-            if "imprint_breaker" not in p_:
+            if "imprint_breaker" not in p_ and "morgue_intercom" not in p_:
                 continue
             for d_, off in MOUNT_OFFSET.items():
                 if kind[x + d_[0]][y + d_[1]] == "wall":
@@ -1576,8 +1607,16 @@ for r in rooms.values():
         scatter(r, "/obj/effect/decal/cleanable/cobweb", 0.04)
         continue
     if len(r.tiles) >= 20 and r.a != "safe":
-        anywhere(r, "/obj/structure/pipes/vents/pump")
-        anywhere(r, "/obj/structure/pipes/vents/scrubber")
+        # Not on the lift platform, and not on the cable runs.
+        vent_ok = [t for t in sorted(r.tiles) if area[t[0]][t[1]] != A["lift"]
+                   and not any("imprint_cable" in p_ for p_, _ in objs[t[0]][t[1]])]
+        rng.shuffle(vent_ok)
+        vents = ["/obj/structure/pipes/vents/pump", "/obj/structure/pipes/vents/scrubber"]
+        for (x, y) in vent_ok:
+            if not vents:
+                break
+            if free(x, y) and not by_door(x, y):
+                put(x, y, vents.pop())
     if r.a != "safe":
         scatter(r, "/obj/effect/decal/cleanable/dirt", 0.09)
         if r.a in ("med", "hab", "comms", "eng", "morgue"):

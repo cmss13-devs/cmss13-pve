@@ -89,7 +89,8 @@ GLOBAL_LIST_INIT(imprint_hallucination_sounds, list(
 	return FALSE
 
 /datum/component/imprint_coherence/proc/update_hum()
-	if(!owner?.client)
+	// Once an ending plays, the cutscene owns the hum channel.
+	if(!owner?.client || GLOB.imprint.ending_played)
 		return
 	var/should = should_hear_hum()
 	if(should == hearing_hum)

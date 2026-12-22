@@ -119,8 +119,9 @@
 	suit.desc += " The size tag inside the collar reads <i>B-0[batch]</i>."
 	copy.equip_to_slot_or_del(suit, WEAR_BODY)
 	copy.equip_to_slot_or_del(new /obj/item/clothing/shoes/white(copy), WEAR_FEET)
+	var/obj/item/weapon/gun/revolver/small/gun
 	if(armed)
-		var/obj/item/weapon/gun/revolver/small/gun = new(copy)
+		gun = new(copy)
 		copy.equip_to_slot_or_del(gun, WEAR_R_HAND)
 	copy.set_languages(list(LANGUAGE_ENGLISH))
 	copy.faction = FACTION_IMPRINT_CORRUPTED
@@ -128,6 +129,10 @@
 	var/datum/component/human_ai/ai_component = copy.AddComponent(/datum/component/human_ai)
 	ai_component?.ai_brain?.has_nightvision = TRUE
 	ai_component?.ai_brain?.appraise_inventory()
+	// The AI only notices guns it picks up or finds in suit storage. This one was put in its hand before the AI
+	// existed, so hand it over explicitly or it never shoots.
+	if(gun && !QDELETED(gun))
+		ai_component?.ai_brain?.set_primary_weapon(gun)
 	copy.AddComponent(/datum/component/imprint_corrupted, template, batch)
 	// Same walking pace as the players, a little slower, so a careful group can always get away.
 	imprint_force_walk(copy)
@@ -247,6 +252,8 @@ GLOBAL_LIST_EMPTY(imprint_joe_spawns)
 /proc/imprint_spawn_joe(turf/where)
 	var/mob/living/carbon/human/joe = new(where)
 	arm_equipment(joe, /datum/equipment_preset/synth/working_joe/imprint, TRUE, FALSE)
+	// No toolbelt, satchel or jack for the players to take: nothing on a Joe is worth looting.
+	imprint_strip_for_scarcity(joe)
 	var/datum/component/human_ai/ai_component = joe.AddComponent(/datum/component/human_ai)
 	ai_component?.ai_brain?.has_nightvision = TRUE
 	ai_component?.ai_brain?.appraise_inventory()

@@ -46,22 +46,36 @@
 #define IMPRINT_SOUND_CHANNEL_SAFE 1011
 #define IMPRINT_SOUND_CHANNEL_CUTSCENE 1012
 
-// Placeholder audio. Replace these with the real files once they exist (for example sound/imprint/hum.ogg).
-#define IMPRINT_SOUND_HUM 'sound/ambience/the_hum.ogg'
+// Audio. The distress call is still a stock placeholder.
+#define IMPRINT_SOUND_HUM 'sound/ambience/the_hum_2.ogg'
 #define IMPRINT_SOUND_DISTRESS 'sound/ambience/signal.ogg'
-#define IMPRINT_SOUND_SAFE_ROOM 'sound/ambience/ambigen3.ogg'
+#define IMPRINT_SOUND_SAFE_ROOM 'sound/imprint/safe_room_cicada_sirens.ogg'
+/// Plays once under every ending cutscene.
+#define IMPRINT_SOUND_ENDING 'sound/imprint/double_back_cicada_sirens.ogg'
+#define IMPRINT_SOUND_CHANNEL_ENDING 1014
+#define IMPRINT_ENDING_SONG_VOLUME 70
+/// Broadcast ending: how long the ending song takes to give way to the low note.
+#define IMPRINT_ENDING_CROSSFADE (6 SECONDS)
+#define IMPRINT_ENDING_HUM_VOLUME 50
+// Entry themes: played once per player, the first time they step into certain areas.
+#define IMPRINT_SOUND_CHANNEL_THEME 1015
+#define IMPRINT_SOUND_THEME_HUB 'sound/imprint/liminality_1000_eyes.ogg'
+#define IMPRINT_SOUND_THEME_HABITATION 'sound/imprint/eternity_in_a_box_1000_eyes.ogg'
+#define IMPRINT_THEME_VOLUME 60
 
-// Area ambience loops (stock files). Imprint areas have deep ceilings, so they turn off ceiling muffling to be heard.
-#define IMPRINT_AMBIENCE_LAB 'sound/ambience/ambisin2.ogg'
-#define IMPRINT_AMBIENCE_CORRIDOR 'sound/ambience/ambimo2.ogg'
-#define IMPRINT_AMBIENCE_MEDICAL 'sound/ambience/ambimo1.ogg'
-#define IMPRINT_AMBIENCE_MORGUE 'sound/ambience/ambisin4.ogg'
-#define IMPRINT_AMBIENCE_HABITATION 'sound/ambience/ambisin1.ogg'
-#define IMPRINT_AMBIENCE_COMMS 'sound/ambience/ambisin3.ogg'
-#define IMPRINT_AMBIENCE_ENGINEERING 'sound/ambience/ambimine.ogg'
-#define IMPRINT_AMBIENCE_CAVES 'sound/ambience/strata/strata_snow.ogg'
-#define IMPRINT_AMBIENCE_DESCENT 'sound/ambience/ambiatm1.ogg'
-#define IMPRINT_AMBIENCE_MEMORY 'sound/ambience/ambicha1.ogg'
+// Random station sounds (see soundscape.dm for the lists): each player hears one every MIN to MAX.
+#define IMPRINT_RANDOM_SOUND_MIN (40 SECONDS)
+#define IMPRINT_RANDOM_SOUND_MAX (110 SECONDS)
+
+// Threat theme: fades in while a player can see something hostile.
+#define IMPRINT_SOUND_CHANNEL_THREAT 1013
+// One of these is picked each time the theme starts.
+#define IMPRINT_SOUND_THREATS list('sound/imprint/incinerator_1000_eyes.ogg', 'sound/imprint/prison_1000_eyes.ogg', 'sound/imprint/riot_control_1000_eyes.ogg', 'sound/imprint/blockwart_1000_eyes.ogg')
+#define IMPRINT_THREAT_VOLUME 60
+#define IMPRINT_THREAT_FADE_IN (1.5 SECONDS)
+#define IMPRINT_THREAT_FADE_OUT (4 SECONDS)
+/// How long the theme keeps playing after the last hostile thing leaves view or dies.
+#define IMPRINT_THREAT_LINGER (8 SECONDS)
 
 /// Imprints cannot run. This species speed bonus makes their walk a brisk walk instead of a crawl.
 #define IMPRINT_WALK_SLOWDOWN -2.5

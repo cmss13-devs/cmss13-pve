@@ -13,8 +13,11 @@
 	unlimited_power = TRUE
 	is_resin_allowed = FALSE
 	weather_enabled = FALSE
-	ambience_exterior = IMPRINT_AMBIENCE_CORRIDOR
-	sound_environment = SOUND_ENVIRONMENT_ROOM
+	// No looping area tracks: soundscape.dm plays occasional sounds instead. Only the safe rooms loop.
+	ambience_exterior = null
+	// Plain environment everywhere. Reverb is switched off per sound while the op runs (see soundOutput.dm), so
+	// nothing ever sounds muffled or far away.
+	sound_environment = SOUND_ENVIRONMENT_GENERIC
 
 /// Rooms that start dark. A breaker in the room (or linked to it) turns the lights on.
 /area/imprint/dark
@@ -24,42 +27,33 @@
 	name = "Imprint Laboratory"
 	icon_state = "research"
 	lightswitch = FALSE
-	ambience_exterior = IMPRINT_AMBIENCE_LAB
 
 /area/imprint/hub
 	name = "Central Atrium"
 	icon_state = "hallC"
-	sound_environment = SOUND_ENVIRONMENT_AUDITORIUM
 
 /area/imprint/corridor
 	name = "Service Corridor"
 	icon_state = "hallS"
-	sound_environment = SOUND_ENVIRONMENT_HALLWAY
 
 /area/imprint/maintenance
 	name = "Maintenance Shaft"
 	icon_state = "maintcentral"
 	lightswitch = FALSE
-	sound_environment = SOUND_ENVIRONMENT_SEWER_PIPE
 
 /area/imprint/medical
 	name = "Medical Wing"
 	icon_state = "medbay"
 	lightswitch = FALSE
-	ambience_exterior = IMPRINT_AMBIENCE_MEDICAL
 
 /area/imprint/medical/morgue
 	name = "Morgue"
 	icon_state = "morgue"
-	ambience_exterior = IMPRINT_AMBIENCE_MORGUE
-	sound_environment = SOUND_ENVIRONMENT_STONEROOM
 
 /area/imprint/habitation
 	name = "Habitation Wing"
 	icon_state = "crew_quarters"
 	lightswitch = FALSE
-	ambience_exterior = IMPRINT_AMBIENCE_HABITATION
-	sound_environment = SOUND_ENVIRONMENT_LIVINGROOM
 
 /area/imprint/habitation/admin
 	name = "Administrator's Quarters"
@@ -69,33 +63,26 @@
 	name = "Communications Wing"
 	icon_state = "tcomsatcham"
 	lightswitch = FALSE
-	ambience_exterior = IMPRINT_AMBIENCE_COMMS
 
 /area/imprint/engineering
 	name = "Engineering and Mining"
 	icon_state = "engine"
 	lightswitch = FALSE
-	ambience_exterior = IMPRINT_AMBIENCE_ENGINEERING
 
 /area/imprint/caves
 	name = "Ice Caves"
 	icon_state = "cave"
 	lightswitch = FALSE
-	ambience_exterior = IMPRINT_AMBIENCE_CAVES
-	sound_environment = SOUND_ENVIRONMENT_CAVE
 
 /area/imprint/lift
 	name = "Bore Lift"
 	icon_state = "shuttle"
-	sound_environment = SOUND_ENVIRONMENT_AUDITORIUM
 
 /area/imprint/descent
 	name = "???"
 	icon_state = "away1"
 	ceiling = CEILING_DEEP_UNDERGROUND_METAL
 	lightswitch = FALSE
-	ambience_exterior = IMPRINT_AMBIENCE_DESCENT
-	sound_environment = SOUND_ENVIRONMENT_STONE_CORRIDOR
 
 /area/imprint/void
 	name = "???"
@@ -103,22 +90,18 @@
 	lightswitch = FALSE
 	// The Hum plays here instead (coherence_effects.dm).
 	ambience_exterior = null
-	sound_environment = SOUND_ENVIRONMENT_PADDED_CELL
 
 /area/imprint/hollow
 	name = "The Hollow"
 	icon_state = "away2"
 	lightswitch = FALSE
 	ambience_exterior = null
-	sound_environment = SOUND_ENVIRONMENT_CAVE
 
 /area/imprint/outside
 	name = "Kessler Deep Surface"
 	icon_state = "away"
 	ceiling = CEILING_NONE
 	weather_enabled = TRUE
-	ambience_exterior = IMPRINT_AMBIENCE_CAVES
-	sound_environment = SOUND_ENVIRONMENT_PLAIN
 
 // ---------------------------------------------------------------------------
 // Safe rooms
@@ -128,7 +111,6 @@
 	icon_state = "maint_engineering"
 	lightswitch = TRUE
 	ambience_exterior = IMPRINT_SOUND_SAFE_ROOM
-	sound_environment = SOUND_ENVIRONMENT_CARPETED_HALLWAY
 
 /area/imprint/safe/Entered(atom/movable/arrived, atom/old_loc)
 	. = ..()
@@ -141,7 +123,7 @@
 	var/datum/component/imprint_coherence/coherence = entering.GetComponent(/datum/component/imprint_coherence)
 	coherence?.clear_images()
 	if(coherence?.is_active() && !istype(get_area(old_loc), /area/imprint/safe))
-		to_chat(entering, SPAN_NOTICE("<b>The door seals behind you, and the noise in your head drops away.</b> The walls in here are lined with copper mesh. Whatever is out there cannot reach you in here. You can think."))
+		to_chat(entering, SPAN_NOTICE("<b>As you step through the threshold, the noise in your head drops away.</b> The walls in here are lined with copper mesh. Whatever is out there cannot reach you in here. You can think."))
 
 /area/imprint/safe/Exited(atom/movable/departed, direction)
 	. = ..()

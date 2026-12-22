@@ -25,7 +25,7 @@
 
 /// Called for every imprint when the reveal fires.
 /datum/species/synthetic/imprint/proc/on_reveal(mob/living/carbon/human/imprint)
-	to_chat(imprint, SPAN_HIGHDANGER("The blood is white. It was always going to be white."))
+	to_chat(imprint, SPAN_HIGHDANGER("Your blood is white. It was always going to be white."))
 
 /// The first imprint to take a real hit triggers the reveal for everyone, if auto-reveal is on.
 /mob/living/carbon/human/proc/imprint_check_first_wound(datum/source, list/damage_data, damage_type)

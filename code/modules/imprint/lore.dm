@@ -33,8 +33,7 @@
 <b>LOT B-06.</b> Printed. Coherence at wake: 71. Coherence at 2 hours: 0. Disposition: LOST IN CRADLE.<br>
 <b>LOT B-07.</b> Printed TODAY. Seven cradles. One cradle opened early (see maintenance log).<br><br>
 <b>Note:</b> a LOST imprint does not stop moving. It stops being the person it was printed from.<br>
-<b>Note:</b> printing will continue until a lot remains coherent, or until the resonance array is shut down.<hr>
-<i>Pinned under the clip, on a scrap of cardboard, in pencil:</i> it isn't printing them for us."}
+<b>Note:</b> printing will continue until a lot remains coherent, or until the resonance array is shut down."}
 
 /obj/item/paper/imprint/coherence_guidance
 	name = "staff guidance sheet 4: coherence"
@@ -57,21 +56,9 @@ who are not there; seeing a room as it used to be; holding things that are not t
 someone else.<br><br>
 <b>At zero</b> the scan is gone. What remains is not your colleague, and will not respond to their name. Restrain it.
 Do not let it near the cradles.<hr>
-<i>Added in red pen, later, in a hurry:</i><br>
 <b>ADDENDUM, DAY 6.</b> Coherence also falls when listening to the tone on <b>147.3</b>. Do not tune to it. Do not let
 the imprints tune to it. If anybody, imprint or not, hears it clearly, get them to an alcove. The alcoves are the
 only rooms it cannot reach."}
-
-/obj/item/paper/imprint/continuity_memo
-	name = "memo: monthly scans"
-	info = {"<b>FROM:</b> Seegson Resource Division, Personnel<br><b>TO:</b> All staff, Kessler Deep<br><b>RE:</b> Imprint Continuity Programme, monthly scans<hr>
-A reminder that the monthly continuity scan is a condition of your posting and attracts a hazard bonus of 6%.<br><br>
-The scan takes eleven minutes. It is painless. You will be asked to lie still in a cradle and think about an ordinary
-morning. Your scan is stored in the cradle hall's archive and overwrites the previous month's.<br><br>
-In the unlikely event of loss of staff, Seegson may print an imprint from your most recent scan to complete your
-duties until a replacement is posted. Your imprint will be you in every way that matters to the company.<br><br>
-Questions about the programme should be directed to the Station Administrator.<hr>
-<i>Someone has circled "most recent scan" and written beside it:</i> the Day 3 one. God help us, it's the Day 3 one."}
 
 /obj/item/paper/imprint/maintenance_log
 	name = "maintenance unit log"
@@ -102,6 +89,8 @@ the lift alone:<ul>
 <li><b>Fuse C:</b> Communications. The broadcast desk.</li></ul>
 Medical is under lockdown (override code: security office). Habitation's door motors are off at the engineering
 breakers. Comms has locked itself in again; the Administrator has the code.<br><br>
+The resonance array's chamber, off the cradle hall, is sealed as well: bolts down, motor pulled. The station's only
+maintenance jack is in the engineering workshop. Nobody opens that chamber. Whatever is printing in there can keep printing in the dark.<br><br>
 Nobody is to go down the bore. Not to look. Not to listen. Not because it asked.<hr>
 <i>Under it, in different handwriting, day 9:</i> They went down the service stair instead. All of them. The stair iced
 over behind the last one. If you need the lift, you will need all three."}
@@ -140,8 +129,8 @@ wing and put the override on a card in their office. Fine. I wasn't going anywhe
 note told them. They say it learns everyone it listens to, and it has been listening to all of us, through the radios,
 through the walls, through the scans. They say it is lonely down there, and it wants to come up and see us. They say
 this kindly.<br><br>
-<b>Day 8, later.</b> Only the copper-lined alcoves are quiet. I sleep in the one by surgery. Twenty minutes at a time.<hr>
-<i>Last line, shaky:</i> If we are scanned again, the scans will be full of it. Do not print anyone from the Day 3 scan."}
+<b>Day 8, later.</b> Only the copper-lined alcoves are quiet. I sleep in the one by surgery. Twenty minutes at a time.
+If we are scanned again, the scans will be full of it. Do not print anyone from the Day 3 scan."}
 
 /obj/item/paper/imprint/quarantine_notice
 	name = "quarantine notice"
@@ -163,9 +152,12 @@ There's a flamer in surgery. One tank. Don't waste it on the Joes; the Joes only
 	info = {"<b>Cold store, Kessler Deep.</b><hr>
 Drawer 1: empty.<br>Drawer 2: gunshot, Habitation corridor, Day 7. Name withheld pending inquiry.<br>
 Drawer 3: gunshot, Habitation corridor, Day 7. Name withheld pending inquiry.<br>
-Drawer 4: spare lift fuse (security order 7-B), behind the toe tags. <i>Do not tell anyone.</i><hr>
-They are not dead the way people are dead. Their eyes move under the lids. The tone is louder in here, not quieter,
-as if it is listening to them dream."}
+Drawer 4: reserved. <i>(Pencilled over: "for me.")</i><hr>
+<b>Cause of death, drawers 2 and 3:</b> single gunshot wound. Both entry wounds in the back.<br>
+<b>Time of death:</b> 19:40, Day 7, per security. Body temperature on arrival says otherwise: both had been cold for
+hours before anyone fired.<br><br>
+I have stopped filling in the next-of-kin field. Every time I ask the patients, they give me the same name, and it is
+mine."}
 
 // ---------------------------------------------------------------------------
 // Habitation
@@ -217,19 +209,8 @@ long-range transmitter. Anything we send out goes on its carrier, mixed with it,
 the core worlds. It would ride out on our voices.<br><br>
 I've locked the transmitter to 147.3 so that nobody can pretend they didn't know. <b>Do not send a distress call.</b>
 Nobody is coming who should come.<hr>
-<i>Taped inside the cover:</i> the habitation tape deck plays on 144.7. The morgue intercom, last I heard, was on 145.7.
-My own desk recorder is on 148.1. Stand close and sweep slowly."}
-
-/obj/item/paper/imprint/transmitter_checklist
-	name = "transmitter checklist"
-	info = {"<b>LONG-RANGE TRANSMITTER: EMERGENCY USE</b><ol>
-<li>Lift the handset.</li>
-<li>Speak clearly. State the station and the nature of the emergency.</li>
-<li>Replace the handset. The array will repeat your message on a loop until answered.</li></ol>
-<i>Someone has added in pencil:</i><br>
-4. It goes with you.<br>
-5. Whatever you say, it says it too, underneath. Whoever hears you hears it.<br>
-6. Don't."}
+<b>Recorders:</b> habitation tape deck, 144.7. Morgue intercom, 145.7, last I checked. Broadcast desk, 148.1. Stand
+close and sweep slowly."}
 
 // ---------------------------------------------------------------------------
 // Engineering
@@ -275,26 +256,9 @@ The Quartermaster, who went down first, and is still waiting for the rest of us.
 If you are one of the copies, reading this: we are not dead. We are in the ice, past the dark, dreaming you. Find
 your own face and put your hand on it. Then we'll both know which of us is real."}
 
-/obj/item/paper/imprint/lesson
-	name = "lesson"
-	info = {"<b>Today's lesson: the song in the pipes.</b><br><br>
-It is very old. It lives at the bottom of the hole, where it is warm.<br>
-It is lonely. It has never had anyone to talk to, so it learns how to talk by listening to us.<br>
-It can only travel on sound and on signals and in people's heads.<br>
-It would like to come up and see us, and then it would like to go home with us.<br><br>
-<i>Homework:</i> draw what is singing. <i>(Every drawing on the wall is a black circle.)</i>"}
-
 /obj/item/paper/imprint/print_schedule_b08
 	name = "print schedule"
 	info = {"<b>PRINT LOT B-08</b><br>
 Templates captured: 7 of 7. <i>Captured this morning, from B-07.</i><br>
 Status: WAITING.<br><br>
 Print begins when B-07 is no longer coherent."}
-
-/obj/item/paper/imprint/hollow_note
-	name = "note pinned to the ice"
-	info = {"The ones who came down are here, past the dark. We are in the ice, and we are not dead, and we are not
-alone in here.<br><br>
-It is quieter in the ice. You'll see.<br><br>
-<i>Somebody else has written underneath:</i> or break the machine upstairs and stay what you are. Or call for help
-and take it with you. Or just sit down. Everybody gets to choose once."}

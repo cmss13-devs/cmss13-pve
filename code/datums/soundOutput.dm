@@ -54,6 +54,8 @@
 		S.y += T.y_s_offset
 		S.x += T.x_s_offset
 		S.echo = SOUND_ECHO_REVERB_ON //enable environment reverb for positional sounds
+		if(GLOB.imprint?.active) // The Imprint op plays everything dry: no reverb, no "underwater" muffling.
+			S.echo = SOUND_ECHO_REVERB_OFF
 	for(var/pos = 1 to length(T.echo))
 		if(!T.echo[pos])
 			continue

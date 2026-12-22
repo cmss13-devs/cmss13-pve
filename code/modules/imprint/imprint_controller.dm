@@ -51,6 +51,8 @@ GLOBAL_DATUM_INIT(imprint, /datum/imprint_controller, new)
 
 /datum/imprint_controller/process(delta_time)
 	void_echoes()
+	for(var/datum/component/imprint_coherence/coherence as anything in coherence_list)
+		coherence.update_soundscape()
 	tick_progress += delta_time SECONDS
 	if(tick_progress < IMPRINT_TICK)
 		return

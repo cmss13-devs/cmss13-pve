@@ -284,57 +284,46 @@ GLOBAL_LIST_EMPTY(imprint_cradles)
 // ---------------------------------------------------------------------------
 // Ending targets
 
-/// The array that prints the imprints. Destroying it is the Silence ending. It sits in a cage that has to be
-/// opened on purpose first, so a stray swing or bullet never ends the op by accident.
+/// The array that prints the imprints. Destroying it is the Silence ending. It sits in a sealed chamber off the
+/// cradle hall (see the array door below); forcing that door is the deliberate step, so nothing guards it inside.
 /obj/structure/imprint_resonance_array
 	name = "resonance array"
-	desc = "A tall column of stacked copper rings inside a locked mesh cage, humming. Thick cables run from it, under the floor, to every cradle in the hall. It is warm."
-	icon = 'icons/obj/structures/machinery/power.dmi'
-	icon_state = "ccharger1"
+	desc = "A tall column of stacked copper rings around a core of cold blue light, humming. Thick cables run from its base, under the door, to every cradle in the hall. It is warm."
+	icon = 'icons/obj/imprint/imprint_array.dmi'
+	icon_state = "array"
+	// The sprite is 64 pixels wide: centre it on its tile.
+	pixel_x = -16
 	density = TRUE
 	anchored = TRUE
 	health = 400
+	light_range = 3
+	light_power = 0.9
+	light_color = "#7fe3f5"
 	var/destroyed = FALSE
-	var/caged = TRUE
+
+/obj/structure/imprint_resonance_array/Initialize(mapload, ...)
+	. = ..()
+	update_icon()
+
+/obj/structure/imprint_resonance_array/update_icon()
+	overlays.Cut()
+	icon_state = destroyed ? "array_dead" : "array"
 
 /obj/structure/imprint_resonance_array/get_examine_text(mob/user)
 	. = ..()
 	if(destroyed)
 		return
-	. += SPAN_NOTICE("A stencilled plate on the cage: <b>IMPRINT RESONANCE ARRAY A. PRINTS AND SUSTAINS ALL CRADLES IN THIS HALL. DO NOT INTERRUPT DURING A PRINT CYCLE.</b>")
+	. += SPAN_NOTICE("A stencilled plate on the base: <b>IMPRINT RESONANCE ARRAY A. PRINTS AND SUSTAINS ALL CRADLES IN THE HALL. DO NOT INTERRUPT DURING A PRINT CYCLE.</b>")
 	. += SPAN_NOTICE("Its hum is the same note you keep hearing everywhere else, only quieter, and steadier, like something keeping time.")
-	if(caged)
-		. += SPAN_NOTICE("The cage is shut. The latch could be forced open by hand.")
-	else
-		. += SPAN_WARNING("The cage hangs open. The copper rings are exposed.")
-
-/obj/structure/imprint_resonance_array/attack_hand(mob/living/user)
-	if(destroyed || !caged)
-		return ..()
-	var/choice = tgui_alert(user, "The array is what printed you, and every cradle in this hall is wired to it. If it stops, nothing new will ever wake up in them: not the next batch, and not another you. The hum would stop too.\n\nForce the cage open? (Breaking the array is a final choice for the whole group.)", "Resonance array", list("Force the cage", "Leave it"))
-	if(choice != "Force the cage" || destroyed || !caged || !user.Adjacent(src))
-		return
-	user.visible_message(SPAN_WARNING("[user] starts forcing the latch on [src]'s cage."), SPAN_WARNING("You start forcing the latch."))
-	if(!do_after(user, 4 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE, src))
-		return
-	caged = FALSE
-	playsound(src, 'sound/effects/metal_crash.ogg', 40, TRUE)
-	user.visible_message(SPAN_WARNING("[user] wrenches [src]'s cage open."), SPAN_WARNING("The cage swings open. The hum gets louder."))
-	message_admins("Imprint: [key_name_admin(user)] opened the resonance array's cage. It can now be destroyed (Silence ending).")
+	. += SPAN_WARNING("If it stopped, nothing new would ever wake up in those cradles: not the next batch, and not another you.")
 
 /obj/structure/imprint_resonance_array/attackby(obj/item/attacking_item, mob/living/user)
 	. = ..()
 	if(!attacking_item.force)
 		return
-	if(caged)
-		to_chat(user, SPAN_WARNING("The blow rings off the cage. You would have to open it first."))
-		return
 	take_array_damage(attacking_item.force, user)
 
 /obj/structure/imprint_resonance_array/bullet_act(obj/projectile/bullet)
-	if(caged)
-		visible_message(SPAN_WARNING("[bullet] sparks off [src]'s cage."))
-		return TRUE
 	take_array_damage(bullet.damage, bullet.firer)
 	return TRUE
 
@@ -348,11 +337,88 @@ GLOBAL_LIST_EMPTY(imprint_cradles)
 			visible_message(SPAN_WARNING("[src]'s hum stutters. Somewhere, every cradle in the hall flickers."))
 		return
 	destroyed = TRUE
-	icon_state = "ccharger0"
+	update_icon()
+	set_light(0)
 	visible_message(SPAN_DANGER("[src] shrieks, and then, for the first time in forty years, it is silent."))
 	for(var/obj/structure/imprint_cradle/cradle in range(14, src))
 		cradle.set_light(0)
 	message_admins("Imprint: the resonance array was destroyed[source ? " by [key_name_admin(source)]" : ""]. Use the Imprint GM menu to play the Silence ending when ready.")
+
+/// The cable bundles running from each cradle to the array. Decoration that points the way: the generator picks
+/// the icon state from which neighbours the cable joins (1 north, 2 south, 4 east, 8 west).
+/obj/effect/decal/imprint_cable
+	name = "cable bundle"
+	desc = "A thick bundle of insulated cable, clamped to the floor. It is warm, and every few seconds something pulses along it."
+	icon = 'icons/obj/imprint/imprint.dmi'
+	icon_state = "cable_3"
+	layer = ABOVE_TURF_LAYER
+	anchored = TRUE
+
+/// The door to the array chamber. Its motor has been pulled and its bolts dropped. Only the maintenance jack from
+/// the engineering workshop forces it; nothing else (tools, hands, guns, explosives) moves it.
+/obj/structure/machinery/door/airlock/almayer/secure/colony/imprint_array_door
+	name = "array chamber door"
+	desc = "A heavy secure door stencilled <b>RESONANCE ARRAY A. AUTHORISED STAFF ONLY.</b> The cables from every cradle in the hall run underneath it."
+	locked = TRUE
+	unacidable = TRUE
+	no_panel = TRUE
+	not_weldable = TRUE
+	req_access = list()
+	req_one_access = list()
+	var/forced = FALSE
+
+/obj/structure/machinery/door/airlock/almayer/secure/colony/imprint_array_door/get_examine_text(mob/user)
+	. = ..()
+	if(!forced)
+		. += SPAN_NOTICE("The bolts are down and the door motor has been pulled out of the frame: there is an empty socket where it was. A maintenance jack in the seam might force it. Nothing smaller will.")
+		. += SPAN_NOTICE("Through the seam you can feel warmth, and hear something humming on the other side.")
+
+/obj/structure/machinery/door/airlock/almayer/secure/colony/imprint_array_door/attack_hand(mob/user)
+	if(!locked)
+		return ..()
+	playsound(src, 'sound/effects/metalhit.ogg', 25, TRUE)
+	to_chat(user, SPAN_WARNING("The door will not move. Its motor is gone and its bolts are down."))
+
+/obj/structure/machinery/door/airlock/almayer/secure/colony/imprint_array_door/attackby(obj/item/attacking_item, mob/user)
+	if(istype(attacking_item, /obj/item/imprint_door_spreader))
+		if(!locked)
+			to_chat(user, SPAN_NOTICE("[src] has already been forced."))
+			return
+		user.visible_message(SPAN_NOTICE("[user] jams [attacking_item] into the seam of [src] and starts pumping."), SPAN_NOTICE("You jam the jack into the seam and start pumping the handle."))
+		playsound(src, 'sound/machines/hydraulics_1.ogg', 40, TRUE)
+		if(!do_after(user, 6 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD, src))
+			return
+		forced = TRUE
+		playsound(src, 'sound/effects/metal_crash.ogg', 40, TRUE)
+		user.visible_message(SPAN_WARNING("[src]'s bolts shear with a bang, and it grinds open."), SPAN_WARNING("The bolts shear with a bang. The door grinds open, and warm air rolls out."))
+		message_admins("Imprint: [key_name_admin(user)] forced open the array chamber.")
+		unlock(TRUE)
+		INVOKE_ASYNC(src, PROC_REF(open), TRUE)
+		return
+	if(locked)
+		to_chat(user, SPAN_WARNING("[attacking_item] does nothing to [src]. The bolts are down and the motor is gone. You would need a maintenance jack."))
+		return
+	return ..()
+
+/obj/structure/machinery/door/airlock/almayer/secure/colony/imprint_array_door/ex_act(severity, explosion_direction, datum/cause_data/cause_data)
+	return
+
+/// Forces the array chamber door. Kept in the engineering workshop. Unlike the stock maintenance jack it opens
+/// nothing else, so it can't skip the station's keypads and bolted hatches.
+/obj/item/imprint_door_spreader
+	name = "maintenance jack"
+	desc = "A heavy hand-pumped jack for forcing jammed bulkheads. A tag wired to the handle: <i>PROPERTY OF KESSLER DEEP ENGINEERING. ONE ON STATION. SIGN IT OUT.</i> It's built for bulkheads whose motors have been pulled; an ordinary powered door just pushes back."
+	icon = 'icons/obj/items/items.dmi'
+	icon_state = "maintenance_jack"
+	item_state = "maintenance_jack"
+	// The stock jack's worn sprite is drawn on the back, so it doubles for the back slot.
+	item_icons = list(
+		WEAR_BACK = 'icons/mob/humans/onmob/suit_slot.dmi',
+	)
+	flags_equip_slot = SLOT_BACK
+	hitsound = "swing_hit"
+	w_class = SIZE_LARGE
+	force = MELEE_FORCE_NORMAL
 
 /// The comms array. Sending the distress call sets up the Broadcast ending.
 /obj/structure/machinery/imprint_comms_array
@@ -482,13 +548,13 @@ GLOBAL_LIST_EMPTY(imprint_original_landmarks)
 	name = "lockdown code card"
 
 /obj/item/paper/imprint_lockdown_card/Initialize(mapload, photo_list)
-	info = "KESSLER DEEP SECURITY. SECURITY USE ONLY.\n\nLockdown order 7-B, medical wing override.\nEnter at the keypad on the medical wing door, west of the atrium.\n\nOverride code: \[b\][GLOB.imprint.get_code("medical")]\[/b\]\n\nDo not memorise. Do not remove from the drawer. Do not open the wing for anyone who is humming."
+	info = "KESSLER DEEP SECURITY. SECURITY USE ONLY.\n\nLockdown order 7-B, medical wing override.\nEnter at the keypad on the medical wing door, west of the atrium.\n\nOverride code: \[b\][GLOB.imprint.get_code("medical")]\[/b\]\n\nDo not memorize. Do not remove from the drawer. Do not open the wing for anyone who is humming."
 	return ..()
 
 /// A door bolted until its wing's breaker is thrown.
 /obj/structure/machinery/door/airlock/almayer/generic/imprint_unpowered
 	name = "habitation door"
-	desc = "Bolted. The indicator above it is dark: no power to the door motor."
+	desc = "Bolted. The indicator above it is dark, showing a lack of power to the door motor."
 	locked = TRUE
 	id = "imprint_habitation"
 

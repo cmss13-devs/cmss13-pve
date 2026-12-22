@@ -1499,6 +1499,7 @@
 #include "code\modules\imprint\breaking.dm"
 #include "code\modules\imprint\coherence.dm"
 #include "code\modules\imprint\coherence_effects.dm"
+#include "code\modules\imprint\soundscape.dm"
 #include "code\modules\imprint\corrupted.dm"
 #include "code\modules\imprint\cutscenes_memories.dm"
 #include "code\modules\imprint\descent.dm"

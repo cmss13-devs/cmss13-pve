@@ -129,13 +129,15 @@ GLOBAL_LIST_EMPTY(imprint_crew_corpse_spots)
 		body.AddComponent(/datum/component/imprint_examine_note, death_note)
 	return body
 
-/// Removes everything from a body that would give a player storage, a radio, light or a weapon.
+/// Removes everything from a body that would give a player storage, a radio, light, a weapon or a tool. Used on
+/// crew corpses and Working Joes.
 /proc/imprint_strip_for_scarcity(mob/living/carbon/human/body)
 	for(var/obj/item/equipped as anything in body.get_equipped_items() + list(body.l_store, body.r_store, body.s_store, body.l_hand, body.r_hand))
 		if(!equipped)
 			continue
 		if(istype(equipped, /obj/item/storage) || istype(equipped, /obj/item/device) || istype(equipped, /obj/item/weapon) \
-			|| istype(equipped, /obj/item/ammo_magazine) || istype(equipped, /obj/item/clothing/suit/storage) || istype(equipped, /obj/item/tool))
+			|| istype(equipped, /obj/item/ammo_magazine) || istype(equipped, /obj/item/clothing/suit/storage) || istype(equipped, /obj/item/tool) \
+			|| istype(equipped, /obj/item/maintenance_jack))
 			qdel(equipped)
 	var/obj/item/clothing/under/uniform = body.w_uniform
 	if(istype(uniform))

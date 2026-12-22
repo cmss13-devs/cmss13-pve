@@ -108,7 +108,7 @@ GLOBAL_LIST_EMPTY(imprint_scene_locks)
 	if(!viewer?.client)
 		return
 	imprint_scene_begin(viewer)
-	imprint_play_text(viewer, "B-07", "The blood is white. You look down at your hands, and for a moment you can see the seams.", 6 SECONDS)
+	imprint_play_text(viewer, "B-07", "Your blood is white. You look down at your hands, and for a moment you can see the seams.", 6 SECONDS)
 	imprint_scene_end(viewer)
 
 /// The ride down. The caller has already blacked out the screen and moved the rider; this plays the text and fades in.
@@ -224,6 +224,7 @@ GLOBAL_LIST_EMPTY(imprint_memory_triggers)
 /// Throttled check on movement, so walking past a trigger is enough.
 /datum/component/imprint_coherence/proc/on_moved_check_memories(datum/source)
 	SIGNAL_HANDLER
+	check_entry_theme()
 	if(!COOLDOWN_FINISHED(src, memory_check_cooldown))
 		return
 	COOLDOWN_START(src, memory_check_cooldown, 1 SECONDS)
@@ -298,6 +299,10 @@ GLOBAL_LIST_EMPTY(imprint_memory_triggers)
 	if(isliving(viewer))
 		var/mob/living/living_viewer = viewer
 		living_viewer.Stun(1000)
+	// The ending's song. Nothing else from the soundscape plays once an ending has started.
+	SEND_SOUND(viewer, sound(null, channel = IMPRINT_SOUND_CHANNEL_THREAT))
+	SEND_SOUND(viewer, sound(null, channel = IMPRINT_SOUND_CHANNEL_THEME))
+	SEND_SOUND(viewer, sound(IMPRINT_SOUND_ENDING, repeat = FALSE, wait = FALSE, volume = IMPRINT_ENDING_SONG_VOLUME, channel = IMPRINT_SOUND_CHANNEL_ENDING))
 	switch(ending)
 		if(IMPRINT_ENDING_SILENCE)
 			SEND_SOUND(viewer, sound(null, channel = IMPRINT_SOUND_CHANNEL_HUM))
@@ -312,7 +317,9 @@ GLOBAL_LIST_EMPTY(imprint_memory_triggers)
 			imprint_play_text(viewer, "Rescue.", "The ship comes eleven days later. The crew are kind, and careful, and they do everything by the book.", 7 SECONDS)
 			imprint_play_text(viewer, null, imprint_fate_text(IMPRINT_ENDING_BROADCAST), 10 SECONDS)
 			SEND_SOUND(viewer, sound(IMPRINT_SOUND_DISTRESS, repeat = FALSE, wait = FALSE, volume = 80, channel = IMPRINT_SOUND_CHANNEL_CUTSCENE))
-			SEND_SOUND(viewer, sound(IMPRINT_SOUND_HUM, repeat = TRUE, wait = FALSE, volume = 50, channel = IMPRINT_SOUND_CHANNEL_HUM))
+			// The song gives way to the low note: it is what came home with the rescue ship.
+			INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(imprint_fade_sound), viewer, IMPRINT_SOUND_ENDING, IMPRINT_SOUND_CHANNEL_ENDING, IMPRINT_ENDING_SONG_VOLUME, 0, IMPRINT_ENDING_CROSSFADE, FALSE, FALSE)
+			INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(imprint_fade_sound), viewer, IMPRINT_SOUND_HUM, IMPRINT_SOUND_CHANNEL_HUM, 0, IMPRINT_ENDING_HUM_VOLUME, IMPRINT_ENDING_CROSSFADE, TRUE, TRUE)
 			imprint_play_text(viewer, null, "...", 12 SECONDS)
 		if(IMPRINT_ENDING_BATCH8)
 			imprint_play_text(viewer, "...", "The cradles hum.", 5 SECONDS)
@@ -377,5 +384,26 @@ GLOBAL_LIST_EMPTY(imprint_memory_triggers)
 		SSticker.mode.round_finished = "Imprint - [ending]"
 	for(var/mob/viewer as anything in GLOB.player_list)
 		viewer.clear_fullscreen("imprint_cutscene", 2 SECONDS)
-		SEND_SOUND(viewer, sound(null, channel = IMPRINT_SOUND_CHANNEL_HUM))
+		// The Broadcast ending ends on the low note and leaves it playing, as the other endings leave their song.
+		if(ending != IMPRINT_ENDING_BROADCAST)
+			SEND_SOUND(viewer, sound(null, channel = IMPRINT_SOUND_CHANNEL_HUM))
 		SEND_SOUND(viewer, sound(null, channel = IMPRINT_SOUND_CHANNEL_CUTSCENE))
+
+/// Moves a sound on a channel from one volume to another over duration, in small steps. With start, the sound is
+/// (re)started at from_volume first; without it, the sound already playing on that channel is adjusted. Fading to 0
+/// stops the channel. Sleeps, so call it async.
+/proc/imprint_fade_sound(mob/listener, sound_file, channel, from_volume, to_volume, duration, repeat = FALSE, start = FALSE)
+	if(!listener?.client)
+		return
+	if(start)
+		SEND_SOUND(listener, sound(sound_file, repeat = repeat, wait = FALSE, volume = from_volume, channel = channel))
+	var/steps = max(1, round(duration / (0.2 SECONDS)))
+	for(var/step in 1 to steps)
+		sleep(0.2 SECONDS)
+		if(!listener?.client)
+			return
+		var/sound/update = sound(sound_file, repeat = repeat, wait = FALSE, volume = from_volume + (to_volume - from_volume) * step / steps, channel = channel)
+		update.status = SOUND_UPDATE
+		SEND_SOUND(listener, update)
+	if(to_volume <= 0)
+		SEND_SOUND(listener, sound(null, channel = channel))
