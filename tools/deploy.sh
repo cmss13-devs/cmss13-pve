@@ -16,7 +16,8 @@ mkdir -p \
 	$1/config \
     $1/strings \
 	$1/nano \
-	$1/map_config
+	$1/map_config \
+	$1/modular_pve # PVE EDIT
 
 if [ -d ".git" ]; then
   mkdir -p $1/.git/logs
@@ -31,6 +32,7 @@ cp -r strings/* $1/strings/
 cp -r config/* $1/config/
 cp -r nano/* $1/nano/
 cp -r map_config/* $1/map_config/
+cp -r modular_pve/* $1/modular_pve/ # PVE EDIT
 
 #remove .dm files from _maps
 
