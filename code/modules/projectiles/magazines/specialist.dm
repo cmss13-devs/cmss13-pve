@@ -232,7 +232,7 @@
 	icon = 'icons/obj/items/weapons/guns/ammo_by_faction/uscm.dmi'
 	icon_state = "rocket"
 
-	reload_delay = 60
+	reload_delay = 30
 	matter = list("metal" = 10000)
 	w_class = SIZE_MEDIUM
 	max_rounds = 1
@@ -420,7 +420,7 @@
 	max_rounds = 4
 	default_ammo = /datum/ammo/rocket/wp/quad
 	gun_type = /obj/item/weapon/gun/launcher/rocket/m57a4
-	reload_delay = 200
+	reload_delay = 100
 
 /obj/item/ammo_magazine/rocket/m57a4/update_icon()
 	..()
@@ -441,7 +441,6 @@
 	max_rounds = 1
 	default_ammo = /datum/ammo/rocket/ap/anti_tank
 	gun_type = /obj/item/weapon/gun/launcher/rocket/anti_tank
-	reload_delay = 100
 
 
 //-------------------------------------------------------
@@ -457,7 +456,7 @@
 	max_rounds = 1
 	default_ammo = /datum/ammo/rocket
 	gun_type = /obj/item/weapon/gun/launcher/rocket/upp
-	reload_delay = 85
+	reload_delay = 15
 
 /obj/item/ammo_magazine/rocket/upp/update_icon()
 	if(current_rounds <= 0)
@@ -474,7 +473,6 @@
 	max_rounds = 1
 	default_ammo = /datum/ammo/rocket/ap/anti_tank
 	gun_type = /obj/item/weapon/gun/launcher/rocket/upp
-	reload_delay = 85
 
 /obj/item/ammo_magazine/rocket/upp/incen
 	name = "\improper HJRA-12 Extreme-Intensity Incendiary Rocket"
@@ -485,7 +483,6 @@
 	max_rounds = 1
 	default_ammo = /datum/ammo/rocket/wp/upp
 	gun_type = /obj/item/weapon/gun/launcher/rocket/upp
-	reload_delay = 85
 
 //-------------------------------------------------------
 //AA Missiles

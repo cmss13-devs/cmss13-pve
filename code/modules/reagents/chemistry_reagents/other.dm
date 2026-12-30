@@ -869,6 +869,20 @@
 		PROPERTY_FIRE_PENETRATING = 1,
 	)
 
+/datum/reagent/napalm/thermobar
+	name = "R121"
+	id = "R121"
+	description = "A UPP chemical which produces a thermobaric explosion when exposed to air."
+	color = "#ffe49c"
+	burncolor = "#ffe49c"
+	burn_sprite = "dynamic"
+	durationmod = 0.1
+	properties = list(
+		PROPERTY_INTENSITY = BURN_LEVEL_TIER_9,
+		PROPERTY_DURATION = 0.1,
+		PROPERTY_RADIUS = 6,
+		PROPERTY_FIRE_PENETRATING = 1,
+	)
 /datum/reagent/chlorinetrifluoride
 	name = "Chlorine Trifluoride"
 	id = "chlorine trifluoride"

@@ -384,7 +384,9 @@
 			var/obj/item/clothing/suit/storage/current_storage = wear_suit
 			if(istype(current_storage) && current_storage.pockets.storage_slots)
 				current_storage.pockets.attempt_item_insertion(equipping_item, disable_warning, src)
-				wear_suit.update_icon()
+			else if(istype(wear_suit, /obj/item/clothing/suit/marine))
+				wear_suit.attackby(equipping_item, src)
+			wear_suit.update_icon()
 
 		if(WEAR_IN_HELMET)
 			var/obj/item/clothing/head/helmet/marine/helmet = head

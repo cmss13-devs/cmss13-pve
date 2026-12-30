@@ -968,6 +968,17 @@ const PhysicalActions = (props) => {
             Strip Equipment
           </Button>
         </Stack>
+        <Stack align="right" grow={1}>
+          <Button
+            width="100%"
+            icon="chess-pawn"
+            disabled={!hasPermission(data, 'implant_pdt')}
+            onClick={() => act('implant_pdt')}
+            color="orange"
+          >
+            Implant PDT
+          </Button>
+        </Stack>
       </Section>
     </Section>
   );
