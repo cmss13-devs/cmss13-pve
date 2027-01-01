@@ -43,6 +43,9 @@
 	icon_state = "tadmpacked"
 	item_state = "tadmpacked"
 	icon = 'modular_pve/icons/obj/items/marine-items.dmi'
+	item_icons = list(
+		WEAR_BACK = 'modular_pve/icons/mobs/human/onmob/back.dmi'
+	)
 
 /obj/item/tadm/attack_self(mob/user)
 	. = ..()
