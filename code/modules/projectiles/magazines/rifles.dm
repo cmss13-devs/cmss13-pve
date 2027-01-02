@@ -332,32 +332,32 @@
 //UPP AG80 RIFLE
 
 /obj/item/ammo_magazine/rifle/ag80
-	name = "\improper AG80 magazine (9.7x16mm)"
-	desc = "A 9.7x16mm high-capacity magazine for the AG80 rifle."
+	name = "\improper KSAG-80 magazine (13.2x45mm)"
+	desc = "A 13x45mm high-caliber magazine for the KSAG-80 rifle."
 	caliber = "9.7x16mm"
 	icon = 'icons/obj/items/weapons/guns/ammo_by_faction/upp.dmi'
 	icon_state = "ag80"
 	ammo_band_icon = "+ag80_band"
 	ammo_band_icon_empty = "+ag80_band_e"
 	default_ammo = /datum/ammo/bullet/rifle/ag80 //need to reference the actual ammo designed for the carbine
-	max_rounds = 99
+	max_rounds = 49
 	gun_type = /obj/item/weapon/gun/rifle/ag80
 
 /obj/item/ammo_magazine/rifle/ag80/ap
-	name = "\improper AG80 AP magazine (9.7x16mm)"
-	desc = "A 9.7x16mm high-capacity magazine for the AG80 rifle. This one is loaded with steelcore armor piercing rounds."
+	name = "\improper KSAG-80 AP magazine (13.2x45mm)"
+	desc = "A 13x45mm high-caliber magazine for the KSAG-80 rifle. This one is loaded with tungsten armor piercing rounds."
 	default_ammo = /datum/ammo/bullet/rifle/ag80/ap //need to reference the actual ammo designed for the carbine
 	ammo_band_color = AMMO_BAND_COLOR_AP
 
 /obj/item/ammo_magazine/rifle/ag80/heap
-	name = "\improper AG80 HEAP magazine (9.7x16mm)"
-	desc = "A 9.7x16mm high-capacity magazine for the AG80 rifle. This one is loaded with high-explosive armor piercing rounds."
+	name = "\improper KSAG-80 HEAP magazine (13.2x45mm)"
+	desc = "A 13x45mm high-caliber magazine for the KSAG-80 rifle. This one is loaded with high-explosive armor piercing rounds."
 	default_ammo = /datum/ammo/bullet/rifle/ag80/heap //need to reference the actual ammo designed for the carbine
 	ammo_band_color = AMMO_BAND_COLOR_HEAP
 
 /obj/item/ammo_magazine/rifle/ag80/rubber
-	name = "\improper AG80 rubber magazine (9.7x16mm)"
-	desc = "A 9.7x16mm high-capacity magazine for the AG80 rifle. This one is loaded with less-than lethal rubber rounds."
+	name = "\improper KSAG-80 HEAP magazine (13.2x45mm)"
+	desc = "A 13x45mm high-caliber magazine for the KSAG-80 rifle. This one is loaded with less-than lethal rubber rounds. Not the greatest idea."
 	default_ammo = /datum/ammo/bullet/rifle/ag80/rubber //need to reference the actual ammo designed for the carbine
 	ammo_band_color = AMMO_BAND_COLOR_RUBBER
 //-------------------------------------------------------

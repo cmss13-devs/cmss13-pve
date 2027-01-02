@@ -705,11 +705,18 @@ cases. Override_icon_state should be a list.*/
 				return FALSE
 			if(WEAR_IN_JACKET)
 				if(human.wear_suit)
-					var/obj/item/clothing/suit/storage/storage = human.wear_suit
-					if(istype(storage) && storage.pockets)//not all suits have pockits
-						var/obj/item/storage/internal/internal_storage = storage.pockets
-						if(internal_storage.can_be_inserted(src, human, TRUE))
-							return TRUE
+					if(istype(human.wear_suit, /obj/item/clothing/suit/storage))
+						var/obj/item/clothing/suit/storage/storage = human.wear_suit
+						if(istype(storage) && storage.pockets)//not all suits have pockits
+							var/obj/item/storage/internal/internal_storage = storage.pockets
+							if(internal_storage.can_be_inserted(src, human, TRUE))
+								return TRUE
+					else if(istype(human.wear_suit, /obj/item/clothing/suit/marine))
+						for(var/accessory in human.wear_suit.accessories)
+							if(istype(accessory, /obj/item/clothing/accessory/storage))
+								var/obj/item/clothing/accessory/storage/holster = accessory
+								if(holster.hold.can_be_inserted(src, human, TRUE))
+									return TRUE
 				return FALSE
 			if(WEAR_IN_HELMET)
 				if(human.head)

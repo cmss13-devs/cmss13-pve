@@ -260,6 +260,8 @@
 
 /obj/structure/flora/tree/handle_vehicle_bump(obj/vehicle/multitile/V)
 	if(V.vehicle_flags & VEHICLE_CLASS_WEAK)
+		visible_message(SPAN_DANGER("\The [V] crashes into \the [src]!"))
+		playsound(src, 'sound/effects/woodhit.ogg', 20)
 		return FALSE
 	else if(V.vehicle_flags & VEHICLE_CLASS_LIGHT)
 		V.move_momentum -= V.move_momentum * 0.5

@@ -44,7 +44,7 @@
 	light_range = 3
 	vehicle_light_range = 6
 
-	move_max_momentum = 3
+	move_max_momentum = 2
 
 	hardpoints_allowed = list(
 		/obj/item/hardpoint/locomotion/van_wheels/upp,
@@ -72,6 +72,8 @@
 
 	var/next_push = 0
 	var/push_delay = 0.5 SECONDS
+
+	move_delay = 5
 
 /obj/vehicle/multitile/uppvantank/load_role_reserved_slots()
 	var/datum/role_reserved_slots/RRS = new

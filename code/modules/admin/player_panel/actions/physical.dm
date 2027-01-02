@@ -178,6 +178,27 @@
 	message_admins("[key_name_admin(user)] stripped [target] of their items.")
 	return TRUE
 
+//ANDROBETEL CHANGES
+/datum/player_action/implant_pdt
+	action_tag = "implant_pdt"
+	name = "Implant PDT"
+	permissions_required = R_SPAWN
+
+/datum/player_action/implant_pdt/act(client/user, mob/target, list/params)
+	var/obj/item/implant/pdt/imp = new(target)
+	imp.implanted(target, user)
+	imp.forceMove(target)
+	imp.imp_in = target
+	imp.implanted = TRUE
+	if (ishuman(target))
+		var/mob/living/carbon/human/H = target
+		var/obj/limb/affected = H.get_limb("chest")
+		affected.implants += imp
+		imp.part = affected
+	message_admins("[key_name_admin(user)] implanted [target] with a PDT.")
+	return TRUE
+//CHANGES END
+
 /datum/player_action/set_squad
 	action_tag = "set_squad"
 	name = "Set Squad"

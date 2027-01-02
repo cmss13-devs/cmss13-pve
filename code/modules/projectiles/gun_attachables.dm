@@ -2353,7 +2353,7 @@ Defined in conflicts.dm of the #defines folder.
 	..()
 
 /obj/item/attachable/stock/rifle/ag80/collapsible
-	name = "\improper AG80 extendable stock"
+	name = "\improper KSAG-80 extendable stock"
 	desc = "The AG80's standard polymer extendable stock. When extended, it improves scatter, accuracy, and recoil, but slightly hinders agility."
 	slot = "stock"
 	melee_mod = 5
@@ -2394,7 +2394,7 @@ Defined in conflicts.dm of the #defines folder.
 		accuracy_unwielded_mod = -HIT_ACCURACY_MULT_TIER_3
 		recoil_unwielded_mod = RECOIL_AMOUNT_TIER_4
 		scatter_unwielded_mod = SCATTER_AMOUNT_TIER_8
-		aim_speed_mod = CONFIG_GET(number/slowdown_med)
+		aim_speed_mod = 1
 		hud_offset_mod = 5
 		icon_state = "ag80_folding_on"
 		attach_icon = "ag80_folding_a_on"
@@ -3927,6 +3927,8 @@ Defined in conflicts.dm of the #defines folder.
 /obj/item/attachable/verticalgrip/upp
 	name = "RK-5 Vertical Grip"
 	desc = "Sturdy grip positioned at optimal place offers enhanced stability in rapid fire. Increases weapon size, penalizes one handed fire, improves scatter and accuracy while wielded."
+	icon_state = "verticalgrip_upp"
+	attach_icon = "verticalgrip_upp_a"
 
 /obj/item/attachable/angledgrip
 	name = "angled grip"

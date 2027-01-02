@@ -1058,6 +1058,25 @@
 
 
 //UACG
+///androbetel changes
+/datum/equipment_preset/colonist/security/guard/proc/get_guard_camo(mob/living/carbon/human/new_human)
+	switch(SSmapping.configs[GROUND_MAP].camouflage_type)
+		if("classic")
+			hat_type = /obj/item/clothing/head/cmcap
+			gloves_type = /obj/item/clothing/gloves/black
+			uniform_type = /obj/item/clothing/under/colonist/boilersuit/green
+		if("desert")
+			hat_type = /obj/item/clothing/head/cmcap/khaki
+			gloves_type = /obj/item/clothing/gloves/brown
+			uniform_type = /obj/item/clothing/under/colonist/boilersuit/khaki
+		if("snow")
+			hat_type = /obj/item/clothing/head/cmcap/snow
+			gloves_type = /obj/item/clothing/gloves/black
+			uniform_type = /obj/item/clothing/under/colonist/boilersuit/white
+			if(prob(60))
+				new_human.equip_to_slot_or_del(new /obj/item/clothing/mask/rebreather/scarf/tacticalmask/black, WEAR_FACE)
+			else if(prob(40))
+				new_human.equip_to_slot_or_del(new /obj/item/clothing/mask/tornscarf/snow, WEAR_FACE)
 
 /datum/equipment_preset/colonist/security/guard
 	name = "US Colonial Guard"
@@ -1070,9 +1089,12 @@
 	skills = /datum/skills/trooper
 	access = list(ACCESS_CIVILIAN_PUBLIC, ACCESS_CIVILIAN_BRIG, ACCESS_CIVILIAN_COMMAND, ACCESS_MARINE_PREP)
 	idtype = /obj/item/card/id/dogtag
+	var/hat_type = /obj/item/clothing/head/cmcap/khaki
+	var/gloves_type = /obj/item/clothing/gloves/brown
+	var/uniform_type = /obj/item/clothing/under/colonist/boilersuit/khaki
 
 /datum/equipment_preset/colonist/security/guard/load_gear(mob/living/carbon/human/new_human)
-
+	get_guard_camo(new_human)
 	new_human.undershirt = "undershirt"
 	//back
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/marine/satchel, WEAR_BACK)
@@ -1085,17 +1107,17 @@
 		if(1)
 			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/helmet/marine/veteran/ua_riot, WEAR_HEAD)
 			new_human.equip_to_slot_or_del(new /obj/item/prop/helmetgarb/riot_shield, WEAR_IN_HELMET)
-			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/cmcap/khaki, WEAR_IN_BACK)
+			new_human.equip_to_slot_or_del(new hat_type, WEAR_IN_BACK)
 		if(2)
-			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/cmcap/khaki, WEAR_HEAD)
+			new_human.equip_to_slot_or_del(new hat_type, WEAR_HEAD)
 			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/helmet/marine/veteran/ua_riot, WEAR_IN_BACK)
 			new_human.equip_to_slot_or_del(new /obj/item/prop/helmetgarb/riot_shield, WEAR_IN_BACK)
 		if(3)
 			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/helmet/marine/veteran/ua_riot, WEAR_IN_BACK)
 			new_human.equip_to_slot_or_del(new /obj/item/prop/helmetgarb/riot_shield, WEAR_IN_BACK)
-			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/cmcap/khaki, WEAR_IN_BACK)
+			new_human.equip_to_slot_or_del(new hat_type, WEAR_IN_BACK)
 	//uniform
-	new_human.equip_to_slot_or_del(new /obj/item/clothing/under/colonist/boilersuit/khaki, WEAR_BODY)
+	new_human.equip_to_slot_or_del(new uniform_type, WEAR_BODY)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/accessory/ranks/army/e2, WEAR_ACCESSORY)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/accessory/patch/ua, WEAR_ACCESSORY)
 	//jacket
@@ -1104,7 +1126,7 @@
 	new_human.equip_to_slot_or_del(new /obj/item/storage/belt/security/MP/colonist, WEAR_WAIST)
 	//limbs
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/shoes/marine/civilian/knife, WEAR_FEET)
-	add_worker_gloves(new_human)
+	new_human.equip_to_slot_or_del(new gloves_type, WEAR_HANDS)
 	new_human.equip_to_slot_or_del(new /obj/item/weapon/gun/rifle/m20a, WEAR_J_STORE)
 
 	//pockets
@@ -1133,7 +1155,7 @@
 	name = "US Colonial Guard (Marksman)"
 
 /datum/equipment_preset/colonist/security/guard/marksman/load_gear(mob/living/carbon/human/new_human)
-
+	get_guard_camo(new_human)
 	new_human.undershirt = "undershirt"
 	//back
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/marine/satchel, WEAR_BACK)
@@ -1141,9 +1163,9 @@
 	//face
 	new_human.equip_to_slot_or_del(new /obj/item/device/radio/headset/distress/guard, WEAR_L_EAR)
 	//head
-	new_human.equip_to_slot_or_del(new /obj/item/clothing/head/cmcap/khaki, WEAR_HEAD)
+	new_human.equip_to_slot_or_del(new hat_type, WEAR_HEAD)
 	//uniform
-	new_human.equip_to_slot_or_del(new /obj/item/clothing/under/colonist/boilersuit/khaki, WEAR_BODY)
+	new_human.equip_to_slot_or_del(new uniform_type, WEAR_BODY)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/accessory/ranks/army/e2, WEAR_ACCESSORY)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/accessory/patch/ua, WEAR_ACCESSORY)
 	//jacket
@@ -1152,7 +1174,7 @@
 	new_human.equip_to_slot_or_del(new /obj/item/storage/belt/security/MP/colonist, WEAR_WAIST)
 	//limbs
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/shoes/marine/civilian/knife, WEAR_FEET)
-	add_worker_gloves(new_human)
+	new_human.equip_to_slot_or_del(new gloves_type, WEAR_HANDS)
 	new_human.equip_to_slot_or_del(new /obj/item/weapon/gun/rifle/l42a, WEAR_J_STORE)
 	//storage
 	new_human.equip_to_slot_or_del(new /obj/item/device/binoculars, WEAR_IN_BACK)
@@ -1188,7 +1210,7 @@
 	access = list(ACCESS_CIVILIAN_PUBLIC, ACCESS_CIVILIAN_BRIG, ACCESS_CIVILIAN_COMMAND, ACCESS_MARINE_PREP, ACCESS_MARINE_MEDPREP, ACCESS_CIVILIAN_MEDBAY)
 
 /datum/equipment_preset/colonist/security/guard/medic/load_gear(mob/living/carbon/human/new_human)
-
+	get_guard_camo(new_human)
 	new_human.undershirt = "undershirt"
 	//back
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/marine/satchel, WEAR_BACK)
@@ -1201,15 +1223,15 @@
 	switch(maybecap)
 		if(1)
 			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/helmet/marine/medic/white, WEAR_HEAD)
-			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/cmcap/khaki, WEAR_IN_BACK)
+			new_human.equip_to_slot_or_del(new hat_type, WEAR_IN_BACK)
 		if(2)
-			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/cmcap/khaki, WEAR_HEAD)
+			new_human.equip_to_slot_or_del(new hat_type, WEAR_HEAD)
 			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/helmet/marine/medic/white, WEAR_IN_BACK)
 		if(3)
 			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/helmet/marine/medic/white, WEAR_IN_BACK)
-			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/cmcap/khaki, WEAR_IN_BACK)
+			new_human.equip_to_slot_or_del(new hat_type, WEAR_IN_BACK)
 	//uniform
-	new_human.equip_to_slot_or_del(new /obj/item/clothing/under/colonist/boilersuit/khaki, WEAR_BODY)
+	new_human.equip_to_slot_or_del(new uniform_type, WEAR_BODY)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/accessory/ranks/army/e4e, WEAR_ACCESSORY)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/accessory/patch/ua, WEAR_ACCESSORY)
 	//jacket
@@ -1218,7 +1240,7 @@
 	new_human.equip_to_slot_or_del(new /obj/item/storage/belt/medical/full, WEAR_WAIST)
 	//limbs
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/shoes/marine/civilian/knife, WEAR_FEET)
-	add_worker_gloves(new_human)
+	new_human.equip_to_slot_or_del(new gloves_type, WEAR_HANDS)
 	new_human.equip_to_slot_or_del(new /obj/item/weapon/gun/rifle/m20a, WEAR_J_STORE)
 	//storage
 	new_human.equip_to_slot_or_del(new /obj/item/storage/surgical_case/regular, WEAR_IN_BACK)
@@ -1254,7 +1276,7 @@
 	access = list(ACCESS_CIVILIAN_PUBLIC, ACCESS_CIVILIAN_BRIG, ACCESS_CIVILIAN_COMMAND, ACCESS_MARINE_PREP, ACCESS_MARINE_ENGPREP, ACCESS_CIVILIAN_ENGINEERING)
 
 /datum/equipment_preset/colonist/security/guard/tech/load_gear(mob/living/carbon/human/new_human)
-
+	get_guard_camo(new_human)
 	new_human.undershirt = "undershirt"
 	//back
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/marine/satchel, WEAR_BACK)
@@ -1267,17 +1289,17 @@
 		if(1)
 			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/helmet/marine/veteran/ua_riot, WEAR_HEAD)
 			new_human.equip_to_slot_or_del(new /obj/item/prop/helmetgarb/riot_shield, WEAR_IN_HELMET)
-			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/cmcap/khaki, WEAR_IN_BACK)
+			new_human.equip_to_slot_or_del(new hat_type, WEAR_IN_BACK)
 		if(2)
-			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/cmcap/khaki, WEAR_HEAD)
+			new_human.equip_to_slot_or_del(new hat_type, WEAR_HEAD)
 			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/helmet/marine/veteran/ua_riot, WEAR_IN_BACK)
 			new_human.equip_to_slot_or_del(new /obj/item/prop/helmetgarb/riot_shield, WEAR_IN_BACK)
 		if(3)
 			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/helmet/marine/veteran/ua_riot, WEAR_IN_BACK)
 			new_human.equip_to_slot_or_del(new /obj/item/prop/helmetgarb/riot_shield, WEAR_IN_BACK)
-			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/cmcap/khaki, WEAR_IN_BACK)
+			new_human.equip_to_slot_or_del(new hat_type, WEAR_IN_BACK)
 	//uniform
-	new_human.equip_to_slot_or_del(new /obj/item/clothing/under/colonist/boilersuit/khaki, WEAR_BODY)
+	new_human.equip_to_slot_or_del(new uniform_type, WEAR_BODY)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/accessory/ranks/army/e4, WEAR_ACCESSORY)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/accessory/patch/ua, WEAR_ACCESSORY)
 	//jacket
@@ -1323,7 +1345,7 @@
 
 
 /datum/equipment_preset/colonist/security/guard/nco/load_gear(mob/living/carbon/human/new_human)
-
+	get_guard_camo(new_human)
 	new_human.undershirt = "undershirt"
 	//back
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/marine/satchel, WEAR_BACK)
@@ -1336,17 +1358,17 @@
 		if(1)
 			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/helmet/marine/veteran/ua_riot, WEAR_HEAD)
 			new_human.equip_to_slot_or_del(new /obj/item/prop/helmetgarb/riot_shield, WEAR_IN_HELMET)
-			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/cmcap/khaki, WEAR_IN_BACK)
+			new_human.equip_to_slot_or_del(new hat_type, WEAR_IN_BACK)
 		if(2)
-			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/cmcap/khaki, WEAR_HEAD)
+			new_human.equip_to_slot_or_del(new hat_type, WEAR_HEAD)
 			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/helmet/marine/veteran/ua_riot, WEAR_IN_BACK)
 			new_human.equip_to_slot_or_del(new /obj/item/prop/helmetgarb/riot_shield, WEAR_IN_BACK)
 		if(3)
 			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/helmet/marine/veteran/ua_riot, WEAR_IN_BACK)
 			new_human.equip_to_slot_or_del(new /obj/item/prop/helmetgarb/riot_shield, WEAR_IN_BACK)
-			new_human.equip_to_slot_or_del(new /obj/item/clothing/head/cmcap/khaki, WEAR_IN_BACK)
+			new_human.equip_to_slot_or_del(new hat_type, WEAR_IN_BACK)
 	//uniform
-	new_human.equip_to_slot_or_del(new /obj/item/clothing/under/colonist/boilersuit/khaki, WEAR_BODY)
+	new_human.equip_to_slot_or_del(new uniform_type, WEAR_BODY)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/accessory/ranks/army/e7, WEAR_ACCESSORY)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/accessory/patch/ua, WEAR_ACCESSORY)
 	//jacket
@@ -1355,7 +1377,7 @@
 	new_human.equip_to_slot_or_del(new /obj/item/storage/belt/security/MP/colonist, WEAR_WAIST)
 	//limbs
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/shoes/marine/civilian/knife, WEAR_FEET)
-	add_worker_gloves(new_human)
+	new_human.equip_to_slot_or_del(new gloves_type, WEAR_HANDS)
 	new_human.equip_to_slot_or_del(new /obj/item/weapon/gun/rifle/m20a, WEAR_J_STORE)
 	//storage
 	new_human.equip_to_slot_or_del(new /obj/item/device/binoculars, WEAR_IN_BACK)
@@ -1391,7 +1413,7 @@
 	access = list(ACCESS_CIVILIAN_PUBLIC, ACCESS_CIVILIAN_BRIG, ACCESS_CIVILIAN_COMMAND, ACCESS_MARINE_PREP, ACCESS_MARINE_COMMAND)
 
 /datum/equipment_preset/colonist/security/guard/co/load_gear(mob/living/carbon/human/new_human)
-
+	get_guard_camo(new_human)
 	new_human.undershirt = "undershirt"
 	//back
 	new_human.equip_to_slot_or_del(new /obj/item/storage/backpack/marine/satchel/rto, WEAR_BACK)
@@ -1401,7 +1423,7 @@
 	//head
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/head/beret/marine, WEAR_HEAD)
 	//uniform
-	new_human.equip_to_slot_or_del(new /obj/item/clothing/under/colonist/boilersuit/khaki, WEAR_BODY)
+	new_human.equip_to_slot_or_del(new uniform_type, WEAR_BODY)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/accessory/ranks/marine/o1, WEAR_ACCESSORY)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/accessory/patch/ua, WEAR_ACCESSORY)
 	//jacket
@@ -1410,7 +1432,7 @@
 	new_human.equip_to_slot_or_del(new /obj/item/storage/belt/gun/m4a3/full, WEAR_WAIST)
 	//limbs
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/shoes/marine/civilian/knife, WEAR_FEET)
-	add_worker_gloves(new_human)
+	new_human.equip_to_slot_or_del(new gloves_type, WEAR_HANDS)
 	new_human.equip_to_slot_or_del(new /obj/item/weapon/gun/rifle/m20a, WEAR_J_STORE)
 	//storage
 	new_human.equip_to_slot_or_del(new /obj/item/device/binoculars, WEAR_IN_BACK)
