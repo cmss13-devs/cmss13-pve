@@ -26,3 +26,19 @@
 	new /obj/item/stack/medical/splint(src)
 	new /obj/item/stack/medical/splint(src)
 	new /obj/item/device/healthanalyzer/soul(src)
+
+/obj/effect/spawner/random/winter_trees
+	name = "Winter Trees Spawner"
+	desc = "This is a random tool"
+	icon_state = "x3"
+
+/obj/effect/spawner/random/winter_trees/item_to_spawn()
+	if(prob(20))
+		return pick(/obj/structure/flora/tree/dead/tree_1,\
+					/obj/structure/flora/tree/dead/tree_2,\
+					/obj/structure/flora/tree/dead/tree_3,\
+					/obj/structure/flora/tree/dead/tree_4,\
+					/obj/structure/flora/tree/dead/tree_5,\
+					/obj/structure/flora/tree/dead/tree_6)
+	else
+		return pick(/obj/structure/flora/tree/pine, /obj/structure/flora/tree/pine/variant_2, /obj/structure/flora/tree/pine/variant_3)

@@ -409,7 +409,7 @@
 //Type-19,
 
 /obj/item/weapon/gun/smg/pps43
-	name = "\improper Type-19 Submachinegun" //placeholder
+	name = "\improper Type-19 submachinegun" //placeholder
 	desc = "An outdated, but reliable and powerful, submachinegun originating in the Union of Progressive Peoples, it is still in limited service in the UPP but is most often used by paramilitary groups or corporate security forces. It is usually used with a 35 round stick magazine, or a 71 round drum."
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/upp.dmi'
 	icon_state = "insasu"

@@ -506,6 +506,7 @@
 	has_sensor = UNIFORM_HAS_SENSORS
 	sensor_faction = FACTION_UPP
 	armor_internaldamage = CLOTHING_ARMOR_MEDIUMLOW
+	flags_atom = NO_FLAGS
 
 /obj/item/clothing/under/marine/veteran/UPP/boiler
 	name = "\improper UPP operations boilersuit"
@@ -735,6 +736,12 @@
 	desc = "A grey boilersuit."
 	icon_state = "boilersuit_steel"
 	worn_state = "boilersuit_steel"
+
+/obj/item/clothing/under/colonist/boilersuit/green
+	name = "green boilersuit"
+	desc = "A green boilersuit."
+	icon_state = "boilersuit_green"
+	worn_state = "boilersuit_green"
 
 /obj/item/clothing/under/colonist/clf
 	name = "\improper Colonial Liberation Front uniform"

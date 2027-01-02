@@ -621,12 +621,12 @@
 	penetration = ARMOR_PENETRATION_TIER_9
 	shrapnel_chance = SHRAPNEL_CHANCE_TIER_4
 
-//9.7x16 AG80
+//13.2x45 AG80
 
 /datum/ammo/bullet/rifle/ag80
-	name = "9.7x16 bullet"
-	damage = 35
-	penetration = ARMOR_PENETRATION_TIER_1 // shouldn't be higher pen than 10x24
+	name = "high-caliber bullet"
+	damage = 45
+	penetration = ARMOR_PENETRATION_TIER_2 // shouldn't be higher pen than 10x24 //ho ho
 
 /datum/ammo/bullet/rifle/ag80/tracer
 	icon_state = "bullet_green"
@@ -634,22 +634,22 @@
 	bullet_light_color = COLOR_SOFT_GREEN
 
 /datum/ammo/bullet/rifle/ag80/ap
-	name = "armor-piercing 9.7x16 bullet"
-	damage = 30
-	penetration = ARMOR_PENETRATION_TIER_7 // not as good as 10x24 AP but still impressive for calibre size
+	name = "armor-piercing high-caliber bullet"
+	damage = 35
+	penetration = ARMOR_PENETRATION_TIER_7
 
 /datum/ammo/bullet/rifle/ag80/rubber
-	name = "rubber 9.7x16 bullet"
+	name = "rubber high caliber bullet"
 	damage = 4
 	stamina_damage = 12
 	shrapnel_chance = 0
 
 /datum/ammo/bullet/rifle/ag80/heap
-	name = "high-explosive armor-piercing 9.7x16 bullet"
+	name = "high-explosive armor-piercing high caliber bullet"
 	headshot_state = HEADSHOT_OVERLAY_HEAVY
-	damage = 45 //big damage, doesn't actually blow up because thats stupid.
+	damage = 55 //big damage, doesn't actually blow up because thats stupid.
 	penetration = ARMOR_PENETRATION_TIER_6
-	shrapnel_chance = SHRAPNEL_CHANCE_TIER_2 //thinner round should have less shrap potential vs the 10x24, no?
+	shrapnel_chance = SHRAPNEL_CHANCE_TIER_2
 
 /datum/ammo/bullet/rifle/ag80/heap/tracer
 	icon_state = "bullet_green"

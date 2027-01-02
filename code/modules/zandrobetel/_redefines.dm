@@ -26,6 +26,7 @@
 /obj/item/weapon/gun/smg/pps43/set_gun_config_values()
 	..()
 	scatter = 3
+	burst_scatter_mult = 3
 
 /obj/item/weapon/gun/rifle/m20a
 	start_automatic = TRUE

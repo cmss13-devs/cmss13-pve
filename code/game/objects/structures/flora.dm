@@ -103,11 +103,43 @@ PLANT_CUT_MACHETE = 3 = Needs at least a machete to be cut down
 	name = "tree"
 	pixel_x = -16
 	layer = ABOVE_FLY_LAYER
+	density = FALSE
+	opacity = TRUE
+	var/slow_amt = 4
+
+
+/obj/structure/flora/tree/BlockedPassDirs(atom/movable/AM, target_dir)
+	if(istype(AM, /obj/vehicle/multitile))
+		var/obj/vehicle/multitile/vehicle = AM
+		handle_vehicle_bump(AM)
+		return BLOCKED_MOVEMENT
+
+/obj/structure/flora/tree/Cross(atom/movable/AM)
+	if(istype(AM, /obj/vehicle/multitile))
+		var/obj/vehicle/multitile/vehicle = AM
+		handle_vehicle_bump(AM)
+		return FALSE
+
+	else return NO_BLOCKED_MOVEMENT
+
+/obj/structure/flora/tree/Crossed(atom/movable/AM)
+	if(ishuman(AM))
+		var/mob/living/carbon/human/H = AM
+		H.next_move_slowdown = max(H.next_move_slowdown, slow_amt)
+	var/sound = pick('sound/effects/vegetation_walk_0.ogg','sound/effects/vegetation_walk_1.ogg','sound/effects/vegetation_walk_2.ogg')
+	playsound(loc, sound, 25, 1)
 
 /obj/structure/flora/tree/pine
 	name = "pine tree"
 	icon = 'icons/obj/structures/props/pinetrees.dmi'
 	icon_state = "pine_1"
+
+/obj/structure/flora/tree/pine/variant_2
+	icon_state = "pine_2"
+
+
+/obj/structure/flora/tree/pine/variant_3
+	icon_state = "pine_3"
 
 /obj/structure/flora/tree/pine/xmas
 	name = "xmas tree"
@@ -118,6 +150,7 @@ PLANT_CUT_MACHETE = 3 = Needs at least a machete to be cut down
 /obj/structure/flora/tree/dead
 	icon = 'icons/obj/structures/props/deadtrees.dmi'
 	icon_state = "tree_1"
+	opacity = FALSE
 
 /obj/structure/flora/tree/dead/tree_1
 	icon_state = "tree_1"

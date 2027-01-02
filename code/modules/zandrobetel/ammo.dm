@@ -28,26 +28,23 @@
 	mob.apply_effect(3, PARALYZE)
 	if(iscarbon(mob)) // Doesn't matter how built-different you are, it's an explosive rocket-propelled projectile hitting you.
 		mob.ex_act(75, null, projectile.weapon_cause_data, 100)
-	if(mob.mob_size >= MOB_SIZE_BIG) // Bonus vs BIG things
-		var/mob/living/alivent = mob
-		alivent.apply_armoured_damage(damage*2.5, ARMOR_BOMB, BRUTE, null, penetration)
-	cell_explosion(turf, 100, 30, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, projectile.weapon_cause_data)
-	create_shrapnel(turf, 48, , ,/datum/ammo/bullet/shrapnel, projectile.weapon_cause_data)
+	cell_explosion(turf, 50, 30, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, projectile.weapon_cause_data)
+	create_shrapnel(turf, 48, , ,/datum/ammo/bullet/shrapnel/heavy, projectile.weapon_cause_data)
 	smoke.set_up(1, turf)
 	smoke.start()
 
 /datum/ammo/rocket/frag/on_hit_obj(obj/object, obj/projectile/projectile)
 	var/turf/turf = get_turf(object)
 	object.ex_act(100, projectile.dir, projectile.weapon_cause_data, 30)
-	cell_explosion(turf, 100, 30, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, projectile.weapon_cause_data)
-	create_shrapnel(turf, 48, , ,/datum/ammo/bullet/shrapnel, projectile.weapon_cause_data)
+	cell_explosion(turf, 50, 30, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, projectile.weapon_cause_data)
+	create_shrapnel(turf, 48, , ,/datum/ammo/bullet/shrapnel/heavy, projectile.weapon_cause_data)
 	smoke.set_up(1, turf)
 	smoke.start()
 
 /datum/ammo/rocket/frag/on_hit_turf(turf/turf, obj/projectile/projectile)
 	var/hit_something = 0
 	for(var/mob/mob in turf)
-		mob.ex_act(100, projectile.dir, projectile.weapon_cause_data, 30)
+		mob.ex_act(50, projectile.dir, projectile.weapon_cause_data, 30)
 		mob.apply_effect(3, WEAKEN)
 		mob.apply_effect(3, PARALYZE)
 		hit_something = 1
@@ -61,8 +58,8 @@
 	if(!hit_something)
 		turf.ex_act(100, projectile.dir, projectile.weapon_cause_data, 30)
 
-	cell_explosion(turf, 100, 30, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, projectile.weapon_cause_data)
-	create_shrapnel(turf, 48, , ,/datum/ammo/bullet/shrapnel, projectile.weapon_cause_data)
+	cell_explosion(turf, 50, 30, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, projectile.weapon_cause_data)
+	create_shrapnel(turf, 48, , ,/datum/ammo/bullet/shrapnel/heavy, projectile.weapon_cause_data)
 	smoke.set_up(1, turf)
 	smoke.start()
 
@@ -83,8 +80,8 @@
 				break
 	if(!hit_something)
 		turf.ex_act(100, projectile.dir, projectile.weapon_cause_data)
-	cell_explosion(turf, 100, 30, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, projectile.weapon_cause_data)
-	create_shrapnel(turf, 48, , ,/datum/ammo/bullet/shrapnel, projectile.weapon_cause_data)
+	cell_explosion(turf, 50, 30, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, projectile.weapon_cause_data)
+	create_shrapnel(turf, 48, , ,/datum/ammo/bullet/shrapnel/heavy, projectile.weapon_cause_data)
 	smoke.set_up(1, turf)
 	smoke.start()
 
@@ -132,3 +129,13 @@
 
 /datum/ammo/rocket/wp/upp/do_at_max_range(obj/projectile/projectile)
 	drop_flame(get_turf(projectile), projectile.weapon_cause_data)
+
+/obj/item/ammo_magazine/smg/pps43/ap
+	name = "\improper Type-19 stick AP magazine (7.62x25mm)"
+	desc = "A stick magazine for the Type-19 submachinegun, containing armor-piercing rounds."
+	icon_state = "insasu_stickmag"
+	default_ammo = /datum/ammo/bullet/smg/ap
+	ammo_band_color = AMMO_BAND_COLOR_AP
+	ammo_band_icon = "+insasu_stickmag_band"
+	ammo_band_icon_empty = "+insasu_stickmag_band"
+	bonus_overlay = "insasu_stickmag_overlay_ap"

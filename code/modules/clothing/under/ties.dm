@@ -549,6 +549,13 @@
 	icon_state = "s_poncho"
 	has_variation = FALSE
 
+/obj/item/clothing/accessory/poncho/snow_smock
+	name = "snow smock"
+	desc = "A camouflaged snow smock"
+	icon_state = "snow_smock"
+	has_variation = FALSE
+
+
 /obj/item/clothing/accessory/poncho/green/army
 	name = "Well-worn Poncho"
 	desc = "The standard poncho has variations for every climate. Custom fitted to be attached to M3 & M4 armor variants, it is comfortable and warms or cools as needed. A trooper couldn't ask for more. Affectionately referred to as a \"woobie\"."
@@ -1491,6 +1498,12 @@
 	icon_state = "upp_arms"
 	item_state = "upp_arms"
 	slot = ACCESSORY_SLOT_DECORARMOR
+
+/obj/item/clothing/accessory/upppads/Initialize(mapload)
+	. = ..()
+	if(!(flags_atom & NO_SNOW_TYPE))
+		select_gamemode_skin(type)
+	update_icon()
 
 /obj/item/clothing/accessory/upppads/legs
 	name = "\improper 6B90 Leg Guards"

@@ -81,3 +81,15 @@
 	item_icons = list(
 		WEAR_BODY = 'code/modules/zandrobetel/icons/uniform_mob.dmi'
 	)
+
+/obj/item/clothing/mask/balaclava/threehole/white
+	name = "white three-hole balaclava"
+	desc = "This one is white and is certainly used by professional arctic troopers. Who else would wear a white 'clava?"
+	icon_state = "balaclava_threehole_white"
+	item_state = "balaclava_threehole_white"
+
+/obj/item/clothing/mask/rebreather/scarf/white
+	name = "White Balaclava"
+	icon_state = "balaclava_white"
+	item_state = "balaclava_white"
+	original_state = "balaclava_white"

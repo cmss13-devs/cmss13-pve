@@ -937,7 +937,7 @@ GLOBAL_LIST_INIT(allowed_helmet_items, list(
 	flags_inv_hide = HIDEEARS|HIDETOPHAIR
 	built_in_visors = list(new /obj/item/device/helmet_visor/po_visor)
 	specialty = "MK30 tactical"
-
+	flags_atom = NO_SNOW_TYPE
 /obj/item/clothing/head/helmet/upp/marinepilot/tex
 	name = "\improper custom Mk30 tactical helmet"
 	desc = "Standard flight helmet of the UA treaty forces. Probably one of the few good things that came out of the Joint Procurement Office. Drop-down polarized visor allows for augmented reality effects, giving relevant data in real time. This one has the Texan flag painted on it."
@@ -1275,6 +1275,9 @@ GLOBAL_LIST_INIT(allowed_helmet_items, list(
 /obj/item/clothing/head/helmet/upp/Initialize(mapload, new_protection[] = list(MAP_ICE_COLONY = ICE_PLANET_MIN_COLD_PROT))
 	. = ..()
 
+
+	if(!(flags_atom & NO_SNOW_TYPE))
+		select_gamemode_skin(type, null, new_protection)
 	helmet_overlays = list()
 
 	pockets = new(src)

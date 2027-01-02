@@ -356,14 +356,14 @@
 	)
 		new_human.equip_to_slot_or_del(new /obj/item/storage/belt/marine/mar40(new_human), WEAR_WAIST)
 	else
-		random_gun = pick(/obj/item/weapon/gun/rifle/l42a/abr40/stripped, /obj/item/weapon/gun/smg/m39, /obj/item/weapon/gun/smg/pps43, /obj/item/weapon/gun/rifle/m20a)
+		random_gun = pick(/obj/item/weapon/gun/rifle/l42a/abr40/stripped, /obj/item/weapon/gun/smg/m39, /obj/item/weapon/gun/smg/pps43/ap, /obj/item/weapon/gun/rifle/m20a)
 	switch(random_gun)
 		if(/obj/item/weapon/gun/rifle/l42a/abr40/stripped)
 			magazine = /obj/item/ammo_magazine/rifle/l42a/abr40
 		if(/obj/item/weapon/gun/smg/m39)
 			magazine = /obj/item/ammo_magazine/smg/m39
-		if(/obj/item/weapon/gun/smg/pps43)
-			magazine = /obj/item/ammo_magazine/smg/pps43
+		if(/obj/item/weapon/gun/smg/pps43/ap)
+			magazine = /obj/item/ammo_magazine/smg/pps43/ap
 		if(/obj/item/weapon/gun/rifle/m20a)
 			magazine = /obj/item/ammo_magazine/rifle/m20a
 	new_human.equip_to_slot_or_del(new random_gun, WEAR_J_STORE)
@@ -380,12 +380,12 @@
 	if(!istype(new_human))
 		return
 	var/magazine
-	var/random_gun = pick(/obj/item/weapon/gun/smg/m39, /obj/item/weapon/gun/smg/pps43)
+	var/random_gun = pick(/obj/item/weapon/gun/smg/m39, /obj/item/weapon/gun/smg/pps43/ap)
 	switch(random_gun)
 		if(/obj/item/weapon/gun/smg/m39)
 			magazine = /obj/item/ammo_magazine/smg/m39
-		if(/obj/item/weapon/gun/smg/pps43)
-			magazine = /obj/item/ammo_magazine/smg/pps43
+		if(/obj/item/weapon/gun/smg/pps43/ap)
+			magazine = /obj/item/ammo_magazine/smg/pps43/ap
 	new_human.equip_to_slot_or_del(new random_gun, WEAR_J_STORE)
 	new_human.equip_to_slot_or_del(new magazine(new_human), WEAR_IN_JACKET)
 	new_human.equip_to_slot_or_del(new magazine(new_human), WEAR_IN_JACKET)
@@ -394,12 +394,12 @@
 	if(!istype(new_human))
 		return
 	var/magazine
-	var/random_gun = pick(/obj/item/weapon/gun/smg/m39, /obj/item/weapon/gun/smg/pps43)
+	var/random_gun = pick(/obj/item/weapon/gun/smg/m39, /obj/item/weapon/gun/smg/pps43/ap)
 	switch(random_gun)
 		if(/obj/item/weapon/gun/smg/m39)
 			magazine = /obj/item/ammo_magazine/smg/m39
-		if(/obj/item/weapon/gun/smg/pps43)
-			magazine = /obj/item/ammo_magazine/smg/pps43
+		if(/obj/item/weapon/gun/smg/pps43/ap)
+			magazine = /obj/item/ammo_magazine/smg/pps43/ap
 	new_human.equip_to_slot_or_del(new random_gun, WEAR_J_STORE)
 	new_human.equip_to_slot_or_del(new magazine(new_human), WEAR_IN_JACKET)
 	new_human.equip_to_slot_or_del(new magazine(new_human), WEAR_IN_JACKET)
@@ -408,7 +408,7 @@
 	if(!istype(new_human))
 		return
 	var/magazine
-	var/random_gun = pick(/obj/item/weapon/gun/rifle/l42a/abr40/stripped, /obj/item/weapon/gun/rifle/m20a)
+	var/random_gun = pick(/obj/item/weapon/gun/rifle/m20a, /obj/item/weapon/gun/rifle/rmc_f90)
 	switch(random_gun)
 		if(/obj/item/weapon/gun/rifle/l42a/abr40/stripped)
 			magazine = /obj/item/ammo_magazine/rifle/l42a/abr40

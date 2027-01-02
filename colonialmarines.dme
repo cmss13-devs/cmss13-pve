@@ -2710,6 +2710,7 @@
 #include "code\modules\zandrobetel\clothes.dm"
 #include "code\modules\zandrobetel\gun.dm"
 #include "code\modules\zandrobetel\misc.dm"
+#include "code\modules\zandrobetel\structures.dm"
 #include "code\modules\zandrobetel\tools.dm"
 #include "interface\fonts.dm"
 #include "interface\interface.dm"
